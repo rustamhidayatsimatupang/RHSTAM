@@ -13,6 +13,7 @@ import urllib.request
 
 from ..core.config import FRONTEND_DIR
 from . import email_settings as es
+from .branding import site_url
 from .colors import HEX, color_problem, theme_css
 from .content import default_keys, load_overrides
 from .pages import render_404, render_index
@@ -59,8 +60,27 @@ def _call(method: str, path: str, token: str, body: dict | None = None):
         raise PublishError("Tidak bisa tersambung ke GitHub. Periksa koneksi internet server.")
 
 
-def build_site() -> dict:
-    """Berkas website statis hasil akhir: {path: bytes}. Sama dengan yang dilihat pengunjung dari server."""
+def pages_url(repo: str) -> str:
+    """Alamat GitHub Pages untuk repositori (pemilik/nama): https://pemilik.github.io/nama/, atau tanpa nama bila repositori bernama pemilik.github.io."""
+    owner, _, name = repo.partition("/")
+    return f"https://{owner.lower()}.github.io/" + ("" if name.lower() == f"{owner.lower()}.github.io" else name + "/")
+
+
+def _custom_domain(site: str) -> str:
+    """Domain sendiri dari isian Alamat website ('' bila bukan domain sungguhan: kosong, alamat IP, atau github.io)."""
+    m = re.match(r"^https?://([A-Za-z0-9.-]+)/?$", site.strip())
+    if m and not m.group(1).endswith(".github.io") and "." in m.group(1) and not re.match(r"^\d+\.\d+\.\d+\.\d+$", m.group(1)):
+        return m.group(1)
+    return ""
+
+
+def build_site(base_url: str = "") -> dict:
+    """Berkas website statis hasil akhir: {path: bytes}. Sama dengan yang dilihat pengunjung dari server.
+
+    base_url (alamat GitHub Pages, mis. https://pemilik.github.io/RHSTAM/) menyelaraskan alamat di dalam berkas dengan tempat terbitnya:
+    alamat kanonis, sitemap, robots, dan gambar pratinjau menunjuk ke sana, jalur absolut di 404.html dan start_url manifest diberi awalan
+    sub-alamatnya, dan berkas CNAME TIDAK dibuat (domain sendiri yang belum diarahkan akan merusak alamat github.io). Tanpa base_url,
+    perilaku lama dipakai (untuk pemakai domain sendiri atau uji)."""
     v = {**default_keys(), **load_overrides()}
     files: dict[str, bytes] = {}
     root = FRONTEND_DIR.resolve()
@@ -97,10 +117,23 @@ def build_site() -> dict:
     for name, fn in (("robots.txt", _site.robots_txt), ("sitemap.xml", _site.sitemap_xml), ("site.webmanifest", _site.webmanifest)):
         files[name] = fn().body
     files[".nojekyll"] = b""   # GitHub Pages jangan memproses berkas sebagai Jekyll
-    cname = str(v.get("website", "")).strip()
-    m = re.match(r"^https?://([A-Za-z0-9.-]+)/?$", cname)
-    if m and not m.group(1).endswith(".github.io") and "." in m.group(1) and not re.match(r"^\d+\.\d+\.\d+\.\d+$", m.group(1)):
-        files["CNAME"] = m.group(1).encode()   # domain sendiri (bila diisi di Identitas); kosong/alamat IP tidak dipakai
+    if base_url:
+        site = site_url(v)   # alamat website menurut isian admin (bawaan: domain contoh yang belum tentu milik pengguna)
+        base = base_url if base_url.endswith("/") else base_url + "/"
+        prefix = "/" + base.split("/", 3)[3].rstrip("/") if base.count("/") > 3 and base.split("/", 3)[3].strip("/") else ""
+        for name in ("index.html", "robots.txt", "sitemap.xml", "site.webmanifest", "js/variabel.js", "404.html"):
+            if site != "/" and name in files:
+                files[name] = files[name].decode("utf-8").replace(site, base).encode("utf-8")
+        if prefix:
+            # 404.html dilayani dari alamat mana pun, jadi jalur absolutnya harus memuat sub-alamat repositori
+            page = files["404.html"].decode("utf-8")
+            page = re.sub(r'(href|src)="/(?!/)', lambda m: f'{m.group(1)}="{prefix}/', page)
+            files["404.html"] = page.encode("utf-8")
+            files["site.webmanifest"] = files["site.webmanifest"].decode("utf-8").replace('"start_url": "/"', f'"start_url": "{prefix}/"').encode("utf-8")
+    else:
+        cname = _custom_domain(str(v.get("website", "")))
+        if cname:
+            files["CNAME"] = cname.encode()   # domain sendiri (bila diisi di Identitas); kosong/alamat IP tidak dipakai
     return files
 
 
@@ -124,7 +157,7 @@ def settings_view() -> dict:
 
 def publish(repo: str, branch: str, token: str, message: str) -> dict:
     """Kirim semua berkas sebagai SATU commit baru ke `branch` (dibuat bila belum ada). Mengembalikan ringkasan."""
-    files = build_site()
+    files = build_site(pages_url(repo))
     repo_path = f"/repos/{repo}"
     info = _call("GET", repo_path, token)
     if not info.get("permissions", {}).get("push", False):
@@ -146,6 +179,5 @@ def publish(repo: str, branch: str, token: str, message: str) -> dict:
         _call("PATCH", f"{repo_path}/git/refs/heads/{branch}", token, {"sha": commit["sha"], "force": False})
     else:
         _call("POST", f"{repo_path}/git/refs", token, {"ref": f"refs/heads/{branch}", "sha": commit["sha"]})
-    owner, _, name = repo.partition("/")
-    url = f"https://{owner.lower()}.github.io/" + ("" if name.lower() == f"{owner.lower()}.github.io" else name + "/")
+    url = pages_url(repo)
     return {"commit": commit["sha"][:7], "files": len(files), "url": url, "created_branch": parent is None}
