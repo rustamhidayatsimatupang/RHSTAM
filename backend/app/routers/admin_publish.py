@@ -30,6 +30,7 @@ class PublishSettings(BaseModel):
     branch: str = Field("gh-pages", max_length=100)
     token: str | None = Field(None, max_length=300)
     clear_token: bool = False
+    form_url: str | None = Field(None, max_length=300)
 
 
 @router.post("/api/admin/publish/settings")
@@ -42,7 +43,12 @@ def publish_settings(body: PublishSettings, request: Request):
         return _bad("Nama branch tidak sah. Contoh: gh-pages")
     if body.token is not None and any(c in body.token for c in "\r\n\x00 "):
         return _bad("Token tidak boleh berisi spasi atau baris baru.")
+    form_url = (body.form_url or "").strip()
+    if body.form_url is not None and form_url and not pub.FORM_URL_RE.match(form_url):
+        return _bad("Alamat penerima formulir harus berbentuk https://alamat-anda/api/contact (HTTPS, berakhir /api/contact).")
     values = {"github_repo": repo, "github_branch": branch}
+    if body.form_url is not None:
+        values["form_public_url"] = form_url   # kosong = dihapus
     if body.clear_token:
         values["github_token"] = ""
     elif body.token:

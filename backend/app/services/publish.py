@@ -20,6 +20,7 @@ from .pages import render_404, render_index
 API = os.getenv("GITHUB_API", "https://api.github.com").rstrip("/")   # hanya diganti saat uji (GitHub palsu); bawaan GitHub asli
 ALLOWED_SUFFIX = {".html", ".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico", ".pdf", ".woff", ".woff2", ".txt", ".xml", ".webmanifest", ".json"}   # daftar putih: hanya jenis berkas situs yang boleh terbit
 FORM_FALLBACK = ""   # tanpa server, "/api/contact" tidak ada: formulir memakai tujuan dari admin atau membuka aplikasi email pengunjung
+FORM_URL_RE = re.compile(r"^https://[A-Za-z0-9.-]+(:\d{1,5})?/api/contact$")   # alamat umum penerima formulir (lewat terowongan), harus HTTPS dan berakhir /api/contact
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$")
 BRANCH_RE = re.compile(r"^[A-Za-z0-9._/-]{1,100}$")
 
@@ -75,7 +76,10 @@ def build_site() -> dict:
     # variabel.js: aslinya + perubahan dari admin. Tanpa server, formulir tidak boleh menunjuk ke /api/contact.
     over = dict(load_overrides())
     if str(over.get("formEndpoint", v.get("formEndpoint", ""))).strip().startswith("/"):
-        over["formEndpoint"] = FORM_FALLBACK
+        # "/api/contact" hanya ada di server lokal. Bila admin mengisi alamat umum penerima formulir (terowongan), pakai itu supaya pesan tetap masuk ke menu Pesan masuk.
+        over["formEndpoint"] = es.load_rows().get("form_public_url", "") or FORM_FALLBACK
+    if str(over.get("applyEndpoint", v.get("applyEndpoint", ""))).strip().startswith("/"):
+        over["applyEndpoint"] = ""   # kosong = website menurunkannya dari formEndpoint (…/api/contact → …/api/apply)
     js = files["js/variabel.js"].decode("utf-8")
     if over:
         js += "\n\n/* --- perubahan dari halaman admin --- */\nObject.assign(window.VARIABEL, " + json.dumps(over, ensure_ascii=False) + ");\n"
@@ -115,7 +119,7 @@ def settings_view() -> dict:
     if rows.get("github_token"):
         token_state = "db" if es._decrypt(rows["github_token"]) else "unreadable"
     return {"repo": rows.get("github_repo", ""), "branch": rows.get("github_branch", "gh-pages"), "token_state": token_state,
-            "last_at": rows.get("publish_last_at", ""), "last_commit": rows.get("publish_last_commit", ""), "last_count": rows.get("publish_last_count", "")}
+            "form_url": rows.get("form_public_url", ""), "last_at": rows.get("publish_last_at", ""), "last_commit": rows.get("publish_last_commit", ""), "last_count": rows.get("publish_last_count", "")}
 
 
 def publish(repo: str, branch: str, token: str, message: str) -> dict:

@@ -116,11 +116,15 @@ def reset_limit() -> int:
 def ip_of(request: Request) -> str:
     """Alamat pengunjung. Di belakang Caddy/Nginx (TRUST_PROXY=1) dipakai entri terakhir X-Forwarded-For,
     yaitu yang ditambahkan oleh proxy kita sendiri. Tanpa TRUST_PROXY header itu diabaikan (bisa dipalsukan)."""
-    if TRUST_PROXY:
+    host = request.client.host if request.client else "?"
+    # Penyaring formulir publik (backend/gerbang) berjalan di komputer yang sama dan meneruskan alamat pengunjung asli.
+    # Permintaan dari loopback hanya bisa datang dari proses di mesin ini, jadi header-nya boleh dipercaya tanpa TRUST_PROXY.
+    # Komputer lain di jaringan tidak bisa memalsukannya (alamat mereka bukan loopback).
+    if TRUST_PROXY or host in ("127.0.0.1", "::1"):
         fwd = request.headers.get("x-forwarded-for", "")
         if fwd:
             return fwd.split(",")[-1].strip()[:64] or "?"
-    return request.client.host if request.client else "?"
+    return host
 
 
 def audit(username: str, action: str, detail: str = ""):

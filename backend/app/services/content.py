@@ -34,7 +34,7 @@ def default_keys() -> dict:
 
 # Isian yang dipakai website sebagai alamat (href/src). esc() di website hanya meloloskan tanda kutip, bukan skema,
 # jadi "javascript:..." atau "data:..." harus ditolak di sini, sebelum tersimpan.
-URL_KEYS_WEB = {"website", "linkedin", "instagram", "facebook", "youtube", "x", "tiktok", "formEndpoint"}
+URL_KEYS_WEB = {"website", "linkedin", "instagram", "facebook", "youtube", "x", "tiktok", "formEndpoint", "applyEndpoint"}
 URL_KEYS_FILE = {"logoFile", "faviconFile", "appIconFile", "ogImage", "heroImage", "brochureUrl"}
 URL_KEYS_MAP = {"mapEmbedUrl"}
 FILE_PATH = re.compile(r"^(?:/)?[A-Za-z0-9_./%-]+$")
