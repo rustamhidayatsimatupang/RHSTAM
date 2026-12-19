@@ -39,7 +39,7 @@
   <span class="pill">MANUAL INSTALASI</span>
   <h1>Memasang Website Profil Perusahaan<br>di Server Pelanggan</h1>
   <p class="sub">Panduan dari server kosong sampai website dan halaman admin siap dipakai. Untuk penjual atau penyedia template yang memasang website di server milik pelanggan, atau di server baru milik sendiri.</p>
-  <p class="sub">Versi 1.1 &nbsp;|&nbsp; Desember 2026 &nbsp;|&nbsp; Pasangan dari <i>Manual Operasional</i> (cara memakai halaman admin)</p>
+  <p class="sub">Versi 1.2 &nbsp;|&nbsp; Desember 2026 &nbsp;|&nbsp; Pasangan dari <i>Manual Operasional</i> (cara memakai halaman admin)</p>
 </div>
 
 <h2>Daftar isi</h2>
@@ -272,7 +272,20 @@ systemctl reload caddy</pre>
 <li>Di admin isi menu <b>Terbitkan website</b> (repositori <code>pemilik/nama</code>, cabang <code>gh-pages</code>, token), simpan, lalu tekan <b>Terbitkan website sekarang</b>. Token disimpan terenkripsi (kuncinya diturunkan dari <code>SESSION_SECRET</code>, jadi <b>jangan mengganti <code>SESSION_SECRET</code></b> tanpa memasukkan token lagi).</li>
 <li>Di GitHub: <b>Settings &rarr; Pages &rarr; Deploy from a branch</b>, cabang <code>gh-pages</code>, folder <code>/ (root)</code>.</li>
 </ol>
-<p>Server memerlukan akses keluar ke <code>api.github.com</code> (port 443). Hanya berkas website publik yang terkirim; <code>admin/</code>, <code>backend/</code>, <code>database/</code>, <code>.env</code>, dan folder lain tidak pernah ikut. Formulir kontak bawaan tidak berjalan di GitHub Pages: isi <b>Tujuan formulir</b> dengan Web3Forms atau Formspree. Langkah lengkapnya ada di <i>Manual Operasional</i> bagian 4.11.</p>
+<p>Server memerlukan akses keluar ke <code>api.github.com</code> (port 443). Hanya berkas website publik yang terkirim; <code>admin/</code>, <code>backend/</code>, <code>database/</code>, <code>.env</code>, dan folder lain tidak pernah ikut. Formulir kontak dan lamaran tidak berjalan di GitHub Pages dengan sendirinya: sambungkan lewat jalur formulir (bagian 8.5), atau isi <b>Tujuan formulir</b> dengan Web3Forms atau Formspree. Langkah lengkapnya ada di <i>Manual Operasional</i> bagian 4.11 dan 4.12.</p>
+
+<h3>8.5 Jalur formulir untuk website publik (kontak dan lamaran)</h3>
+<p>Dipakai bila website publik di GitHub Pages harus mengirim pesan kontak dan lamaran kerja (beserta CV) ke database di server ini. Jalurnya sempit: <b>hanya <code>POST /api/contact</code> dan <code>POST /api/apply</code></b> yang terjangkau dari internet. <code>/admin</code> dan semua <code>/api/admin/…</code> tidak pernah sampai ke server.</p>
+<ol>
+<li>Di <code>backend/.env</code>, tambahkan asal website publik ke <code>ALLOWED_ORIGINS</code> (tanpa garis miring di akhir), mis. <code>https://pemilik.github.io</code>, lalu <code>docker compose up -d</code>. Tanpa ini browser menolak jawaban server.</li>
+<li>Nyalakan gerbang dan terowongan: <pre>docker compose --profile publik up -d
+docker compose logs terowongan | grep trycloudflare</pre> Alamat <code>https://….trycloudflare.com</code> tercetak di sana.</li>
+<li>Periksa dari luar jaringan (mis. ponsel dengan data seluler): <code>https://alamat/admin</code> harus menjawab <b>404</b>, bukan halaman admin.</li>
+<li>Di admin isi <b>Terbitkan website → Alamat penerima formulir</b> dengan <code>https://alamat/api/contact</code>, simpan, lalu terbitkan (Manual Operasional bagian 4.12).</li>
+</ol>
+<p><b>Yang melindungi jalur ini:</b> gerbang nginx hanya mendengarkan di <code>127.0.0.1</code>, membatasi ukuran isi (6 MB) dan laju per pengunjung (10 pesan atau 6 lamaran per menit), menolak metode selain POST, dan berjalan tanpa hak istimewa dengan sistem berkas baca-saja. Server menolak CV yang isinya tidak sesuai jenisnya dan menyimpannya di database, bukan di folder umum.</p>
+<div class="warn"><b>Batasan:</b> terowongan tanpa akun memberi alamat acak yang <b>berubah setiap dimulai ulang</b>. Untuk produksi, buat <i>terowongan bernama</i> di akun Cloudflare gratis dengan domain milik perusahaan agar alamatnya tetap. Terowongan ini hanya meneruskan, ia tidak menggantikan HTTPS server Anda. Bila server mati, formulir di website publik gagal terkirim (pengunjung melihat pesan gagal), sedangkan website tetap bisa dibaca.</div>
+<p><b>Mematikan jalur:</b> <code>docker compose --profile publik stop gerbang terowongan</code>.</p>
 
 <h2>9. Mengamankan server</h2>
 <p>Daftar ini sebagian sudah dilakukan otomatis oleh pemasangan, sebagian harus Anda kerjakan.</p>
@@ -364,7 +377,7 @@ ssh root@SERVER_PELANGGAN chown -R 10001:10001 /opt/pelanggan1/Project/assets/im
 <tr><td>&#9744;</td><td>Database hanya di <code>127.0.0.1</code>, firewall hanya membuka port yang perlu, SSH memakai kunci.</td></tr>
 <tr><td>&#9744;</td><td>Semua data bawaan template sudah diganti atau disembunyikan (alamat kantor, klaim sertifikasi, proyek, klien, tim, berita).</td></tr>
 <tr><td>&#9744;</td><td>Logo, ikon tab, ikon aplikasi, dan gambar pratinjau sudah diganti. Alamat website di menu Identitas sudah alamat final.</td></tr>
-<tr><td>&#9744;</td><td>Kirim satu pesan lewat formulir, lalu pastikan masuk ke menu Pesan masuk.</td></tr>
+<tr><td>&#9744;</td><td>Kirim satu pesan lewat formulir, lalu pastikan masuk ke menu Pesan masuk. Kirim juga satu lamaran dengan CV lewat tombol Lamar, lalu pastikan masuk ke menu Lamaran masuk dan CV-nya bisa diunduh.</td></tr>
 <tr><td>&#9744;</td><td>Cadangan pertama sudah dibuat dan disimpan di luar server (isi dari admin, dump database, folder gambar, dan <code>.env</code>).</td></tr>
 <tr><td>&#9744;</td><td>Pelanggan sudah menerima <i>Manual Operasional</i> dan dilatih mengisi satu item (mis. menambah lowongan).</td></tr>
 <tr><td>&#9744;</td><td>Pilihan <b>Boleh muncul di Google</b> dinyalakan, sesudah website siap dipublikasikan.</td></tr>

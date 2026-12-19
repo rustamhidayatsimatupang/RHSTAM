@@ -39,7 +39,7 @@
   <span class="pill">MANUAL OPERASIONAL</span>
   <h1>Website Profil Perusahaan<br>dengan Halaman Admin</h1>
   <p class="sub">Panduan memasang, mengisi, dan merawat website. Ditulis agar bisa diikuti tanpa kemampuan coding.</p>
-  <p class="sub">Versi 1.3 &nbsp;|&nbsp; Desember 2026 &nbsp;|&nbsp; Pasangan dari <i>Manual Instalasi</i></p>
+  <p class="sub">Versi 1.4 &nbsp;|&nbsp; Desember 2026 &nbsp;|&nbsp; Pasangan dari <i>Manual Instalasi</i></p>
 </div>
 
 <h2>Daftar isi</h2>
@@ -48,7 +48,7 @@
 <tr><td>2.</td><td>Cara kerja secara singkat</td></tr>
 <tr><td>3.</td><td>Masuk ke halaman admin</td></tr>
 <tr><td>4.</td><td>Mengisi website langkah demi langkah (tiap menu admin)</td></tr>
-<tr><td>5.</td><td>Mengelola pesan dari pengunjung</td></tr>
+<tr><td>5.</td><td>Mengelola pesan dan lamaran dari pengunjung</td></tr>
 <tr><td>6.</td><td>Akun, kata sandi, dan keamanan</td></tr>
 <tr><td>7.</td><td>Memasang untuk perusahaan baru (ringkasan; panduan lengkap ada di Manual Instalasi)</td></tr>
 <tr><td>8.</td><td>Perawatan rutin dan pencadangan</td></tr>
@@ -73,7 +73,8 @@
 <tr><td>Teks halaman</td><td>Judul tiap bagian, kalimat pengantar, nama menu, tombol, formulir, footer, halaman 404, pesan WhatsApp</td></tr>
 <tr><td>Warna dan tampilan</td><td>Warna merek, serta tampilkan atau sembunyikan bagian</td></tr>
 <tr><td>Pesan masuk</td><td>Pesan dari formulir kontak di website</td></tr>
-<tr><td>Terbitkan website</td><td>Mengirim website terbaru ke GitHub Pages (gratis) dengan satu tombol. Admin tetap hanya di komputer lokal</td></tr>
+<tr><td>Lamaran masuk</td><td>Lamaran kerja dari tombol Lamar, lengkap dengan CV (PDF atau Word) yang bisa diunduh</td></tr>
+<tr><td>Terbitkan website</td><td>Mengirim website terbaru ke GitHub Pages (gratis) dengan satu tombol. Admin tetap hanya di komputer lokal. Juga mengisi alamat penerima formulir agar pesan dan lamaran dari website publik tetap masuk ke database</td></tr>
 <tr><td>Akun</td><td>Kata sandi, kelola admin, server email (SMTP) dan sandinya, templat kata-kata email, batas reset sandi, cadangan, kembalikan ke bawaan</td></tr>
 </table>
 
@@ -132,7 +133,7 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <li>Isi 1 sampai 5 <b>Persyaratan</b>. Yang dikosongkan tidak tampil.</li>
 <li>Tekan <b>Simpan perubahan</b>, lalu muat ulang website. Lowongan baru muncul sebagai kartu.</li>
 </ol>
-<p>Tombol <b>Lamar</b> pada lowongan membuka email ke alamat <b>Email untuk lamaran kerja</b> di menu <b>Kontak dan alamat</b>.</p>
+<p>Tombol <b>Lamar</b> pada lowongan membuka <b>formulir lamaran</b>: pelamar mengisi nama, email, telepon, pengantar singkat, dan <b>mengunggah CV</b> (PDF atau Word, maksimal 5 MB). Hasilnya dibaca di menu <b>Lamaran masuk</b> (bagian 5.1). Bila website belum terhubung ke server, tombol Lamar membuka email ke alamat <b>Email untuk lamaran kerja</b> di menu <b>Kontak dan alamat</b>. Kata-kata di formulir lamaran diubah di <b>Teks halaman &rarr; Formulir lamaran kerja</b>.</p>
 
 <h3 class="pb">4.4 Menu per menu</h3>
 <table>
@@ -224,9 +225,20 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <li>Di GitHub buka <b>Settings &rarr; Pages</b>, pilih <b>Deploy from a branch</b>, cabang <code>gh-pages</code>, folder <b>/ (root)</b>, lalu simpan.</li>
 </ol>
 <p><b>Setiap kali ingin memperbarui website publik:</b> simpan dulu semua perubahan di admin (tombol terbit menolak bila masih ada perubahan yang belum disimpan), lalu tekan <b>Terbitkan website sekarang</b>. Hasilnya satu <i>commit</i> di cabang tadi, dan GitHub memperbaruinya dalam satu sampai beberapa menit. Alamatnya berbentuk <code>https://pemilik.github.io/nama/</code>. Bila repositori bernama <code>pemilik.github.io</code>, alamatnya <code>https://pemilik.github.io/</code>.</p>
-<div class="warn"><b>Yang perlu diketahui.</b> (1) GitHub Pages tidak punya server, jadi formulir kontak bawaan tidak bisa menyimpan pesan di sana. Isi <b>Tujuan formulir</b> dengan layanan seperti Web3Forms atau Formspree, bila tidak, tombol kirim membuka aplikasi email pengunjung. Menu <b>Pesan masuk</b> hanya menampung pesan yang dikirim lewat server lokal. (2) Terbit dibatasi 6 kali per 15 menit. (3) Token yang bocor memberi orang lain akses tulis ke repositori itu. Bila curiga bocor, hapus token di GitHub dan buat yang baru. (4) Memilih repositori publik berarti seluruh isi website, termasuk teks yang Anda isi, terlihat oleh siapa saja.</div>
+<div class="warn"><b>Yang perlu diketahui.</b> (1) GitHub Pages tidak punya server. Agar pesan kontak dan lamaran (beserta CV) tetap masuk ke menu <b>Pesan masuk</b> dan <b>Lamaran masuk</b>, sambungkan website publik ke server Anda lewat jalur formulir di bagian 4.12. Tanpa itu, tombol kirim membuka aplikasi email pengunjung, dan tombol Lamar membuka email karir (atau isi <b>Tujuan formulir</b> dengan Web3Forms atau Formspree, yang mengirim ke email Anda, bukan ke database). (2) Terbit dibatasi 6 kali per 15 menit. (3) Token yang bocor memberi orang lain akses tulis ke repositori itu. Bila curiga bocor, hapus token di GitHub dan buat yang baru. (4) Memilih repositori publik berarti seluruh isi website, termasuk teks yang Anda isi, terlihat oleh siapa saja.</div>
 
-<h2 class="pb">5. Mengelola pesan dari pengunjung</h2>
+<h3>4.12 Menyambungkan formulir website publik ke database (kontak dan lamaran)</h3>
+<p>Website di GitHub Pages hanyalah berkas statis, jadi formulir kontak dan formulir lamaran tidak bisa menyimpan data di sana. Agar pesan dan CV tetap masuk ke menu <b>Pesan masuk</b> dan <b>Lamaran masuk</b>, server Anda menyediakan <b>jalur formulir</b> ke internet. Jalur ini sengaja sempit: hanya dua alamat (kirim pesan dan kirim lamaran) yang terjangkau dari luar. <b>Halaman admin, daftar pesan, dan CV tidak bisa dijangkau dari internet.</b></p>
+<ol>
+<li>Pengelola server menyalakan jalur formulir (sekali, perintahnya ada di Manual Instalasi bagian 8.5). Hasilnya sebuah alamat berbentuk <code>https://….trycloudflare.com</code>.</li>
+<li>Di admin buka menu <b>Terbitkan website</b>, isi <b>Alamat penerima formulir</b> dengan alamat itu ditambah <code>/api/contact</code>, mis. <code>https://nama-acak.trycloudflare.com/api/contact</code>, lalu <b>Simpan pengaturan</b>.</li>
+<li>Tekan <b>Terbitkan website sekarang</b>. Formulir kontak di website publik kini mengirim ke alamat itu, dan formulir lamaran ke alamat yang sama berakhiran <code>/api/apply</code> (otomatis).</li>
+<li>Uji dari ponsel: kirim satu pesan dan satu lamaran dengan CV, lalu pastikan keduanya muncul di admin.</li>
+</ol>
+<div class="warn"><b>Alamat acak berubah.</b> Alamat <code>trycloudflare.com</code> gratis tanpa akun dan <b>berganti setiap jalur dimulai ulang</b> (misalnya server dimatikan lalu dinyalakan). Bila berganti, formulir di website publik berhenti sampai alamat baru diisi dan website diterbitkan ulang. Untuk alamat yang tetap, pengelola server membuat terowongan bernama di akun Cloudflare (gratis) memakai domain milik perusahaan.</div>
+<div class="box"><b>Mematikan jalur formulir</b> kapan saja tidak mengganggu website publik: pengunjung tetap bisa membaca, hanya pengiriman formulir yang gagal (mereka melihat pesan gagal kirim). Server yang mati atau tidak tersambung internet berdampak sama.</div>
+
+<h2 class="pb">5. Mengelola pesan dan lamaran dari pengunjung</h2>
 <p>Menu <b>Pesan masuk</b> menampilkan pesan dari formulir kontak. Lencana merah di menu menunjukkan jumlah pesan yang belum dibaca.</p>
 <table>
 <tr><th style="width:30%">Tombol</th><th>Fungsi</th></tr>
@@ -236,6 +248,18 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 </table>
 <div class="box"><b>Perlindungan spam:</b> satu alamat IP hanya bisa mengirim 5 pesan per menit, dan alamat email yang tidak valid ditolak. Pesan yang tersimpan hanya bisa dilihat oleh admin yang masuk.</div>
 <div class="warn"><b>Data pribadi:</b> pesan berisi nama, email, dan telepon pengunjung. Jaga kerahasiaannya dan hapus pesan yang sudah tidak diperlukan.</div>
+
+<h3>5.1 Lamaran masuk dan CV pelamar</h3>
+<p>Menu <b>Lamaran masuk</b> menampilkan setiap lamaran: nama pelamar, posisi yang dilamar, email, telepon, pengantar, serta nama dan ukuran berkas CV. Lencana merah di menu menunjukkan jumlah lamaran yang belum dibaca.</p>
+<table>
+<tr><th style="width:30%">Tombol</th><th>Fungsi</th></tr>
+<tr><td>Unduh CV</td><td>Mengunduh berkas CV pelamar (PDF atau Word) ke komputer Anda. Berkas tidak dibuka di dalam halaman admin</td></tr>
+<tr><td>Balas lewat email</td><td>Membuka aplikasi email dengan alamat pelamar terisi</td></tr>
+<tr><td>Tandai sudah dibaca</td><td>Menghilangkan penanda oranye di sisi kiri</td></tr>
+<tr><td>Hapus</td><td>Menghapus lamaran <b>beserta CV-nya</b> selamanya (ada pertanyaan konfirmasi)</td></tr>
+</table>
+<div class="box"><b>Yang diperiksa otomatis:</b> hanya berkas PDF, .doc, dan .docx yang diterima, dan isi berkas harus benar-benar jenis itu (berkas lain yang hanya diberi nama .pdf ditolak). Ukuran maksimal 5 MB. CV disimpan di database, <b>bukan</b> di folder gambar yang terbuka untuk umum, dan hanya admin yang sudah masuk yang bisa mengunduhnya.</div>
+<div class="warn"><b>Data pribadi pelamar:</b> CV memuat data pribadi. Unduh seperlunya, jangan teruskan sembarangan, dan hapus lamaran yang sudah tidak diperlukan.</div>
 
 <h2>6. Akun, kata sandi, dan keamanan</h2>
 <h3>6.1 Mengganti kata sandi</h3>
@@ -361,7 +385,7 @@ docker compose up -d --build            # pasang ulang setelah pembaruan</pre>
 <tr><td>&#9744;</td><td>Proyek, klien, testimoni, tim, dan berita adalah data asli. Yang bawaan sudah diganti atau disembunyikan.</td></tr>
 <tr><td>&#9744;</td><td>Sertifikasi yang ditulis benar-benar dimiliki (kesalahan di sini bisa berdampak hukum).</td></tr>
 <tr><td>&#9744;</td><td>Warna merek sesuai identitas, dan logo/favicon sudah diganti.</td></tr>
-<tr><td>&#9744;</td><td>Kirim satu pesan lewat formulir, lalu pastikan masuk ke menu Pesan masuk.</td></tr>
+<tr><td>&#9744;</td><td>Kirim satu pesan lewat formulir, lalu pastikan masuk ke menu Pesan masuk. Kirim juga satu lamaran dengan CV lewat tombol Lamar, lalu pastikan masuk ke menu Lamaran masuk dan CV-nya bisa diunduh.</td></tr>
 <tr><td>&#9744;</td><td>Kedua bahasa sudah dibaca ulang, sebaiknya oleh penutur asli.</td></tr>
 <tr><td>&#9744;</td><td>Dibuka di ponsel dan komputer.</td></tr>
 <tr><td>&#9744;</td><td>Kata sandi admin sudah diganti dari yang awal, dan HTTPS terpasang.</td></tr>
