@@ -1,4 +1,6 @@
 # Satu kali pengecekan alamat terowongan (dipanggil oleh pantau-terowongan.timer). Lihat pantau-terowongan.sh.
+# Skrip dipasang di /usr/local/sbin (berlabel bin_t). SELinux (Enforcing, bawaan RHEL) menolak layanan systemd menjalankan skrip dari /root
+# (berlabel admin_home_t, galat status=203/EXEC), jadi JANGAN menunjuk ExecStart ke folder proyek.
 [Unit]
 Description=Perbarui website publik bila alamat terowongan formulir berubah
 After=docker.service
@@ -6,8 +8,6 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
-ExecStart=/root/Project/backend/gerbang/pantau-terowongan.sh
-# dibatasi: tidak perlu hak khusus selain Docker yang sudah dimiliki root
+ExecStart=/usr/local/sbin/pantau-terowongan.sh
+# tidak perlu hak khusus selain Docker yang sudah dimiliki root
 NoNewPrivileges=true
-ProtectHome=read-only
-ReadWritePaths=/var/log
