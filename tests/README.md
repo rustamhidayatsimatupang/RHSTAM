@@ -7,6 +7,7 @@ tests/
 ├── api/
 │   ├── site-and-admin.sh      Website publik, berkas admin, keamanan folder (kode dan .env tidak bisa diunduh), semua rute API wajib login, formulir kontak, header keamanan
 │   ├── lamaran.sh             Lamaran kerja: kirim CV (PDF/Word), aturan berkas (CV palsu, .exe, terlalu besar), tersimpan utuh di database, menu admin: daftar, unduh, baca, hapus
+│   ├── sinkron-terowongan.sh  Pembaruan otomatis alamat terowongan: alamat berubah disimpan lalu diterbitkan ulang, alamat sama tidak menerbitkan, masukan tidak sah ditolak, token hilang atau salah dilaporkan
 │   ├── gerbang.sh             Gerbang formulir publik (nginx): hanya POST /api/contact dan /api/apply lolos, /admin dan /api/admin/* tidak pernah sampai ke server, batas ukuran dan laju, CORS
 │   ├── publish.sh             Terbitkan ke GitHub Pages: isi yang diterbitkan, token terenkripsi, galat GitHub, pembatas (memakai github-palsu.py)
 │   ├── email-settings.sh      Pengaturan email di admin: validasi, sandi terenkripsi (tidak bocor), templat dipakai di email nyata, kembalikan ke bawaan

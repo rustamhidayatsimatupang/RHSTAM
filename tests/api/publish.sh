@@ -75,6 +75,24 @@ post /api/admin/settings '{"values":{"formEndpoint":"https://api.web3forms.com/s
 post /api/admin/publish >/dev/null
 has "layanan formulir luar (Web3Forms) dipertahankan" "$(state)" 'api.web3forms.com/submit'
 
+echo "--- alamat di dalam hasil terbit mengikuti tempat terbitnya (github.io/situs/), bukan domain contoh"
+S=$(state)
+hasnot "tidak ada domain contoh bawaan di hasil terbit" "$S" 'www.rustamhidayatsimatupang.com'
+has "alamat kanonis di index.html menunjuk ke GitHub Pages" "$S" 'https://uji.github.io/situs/'
+hasnot "tidak ada berkas CNAME (domain bawaan bukan milik pengguna)" "$S" '"CNAME"'
+has "404.html memakai awalan /situs/ di jalur absolut" "$S" 'href=\\"/situs/'
+hasnot "404.html tidak lagi punya jalur absolut tanpa awalan" "$(echo "$S" | grep -o 'src=\\"/assets[^ ]*')" '/assets'
+has "start_url manifest memakai sub-alamat" "$S" 'start_url\\": \\"/situs/'
+
+echo "--- alamat penerima formulir (terowongan) dipakai di hasil terbit"
+has "simpan alamat penerima formulir" "$(post /api/admin/publish/settings '{"repo":"uji/situs","form_url":"https://abc-def.trycloudflare.com/api/contact"}')" '"form_url":"https://abc-def.trycloudflare.com/api/contact"'
+has "alamat tanpa https ditolak" "$(post /api/admin/publish/settings '{"repo":"uji/situs","form_url":"http://abc.trycloudflare.com/api/contact"}')" 'HTTPS'
+has "alamat bukan /api/contact ditolak" "$(post /api/admin/publish/settings '{"repo":"uji/situs","form_url":"https://abc.trycloudflare.com/api/admin"}')" 'HTTPS'
+post /api/admin/settings '{"values":{"formEndpoint":"/api/contact"}}' >/dev/null
+post /api/admin/publish >/dev/null
+has "formEndpoint di hasil terbit memakai alamat terowongan" "$(state)" 'abc-def.trycloudflare.com/api/contact'
+hasnot "alamat /api/contact lokal tidak bocor ke hasil terbit" "$(state | grep -o '"formEndpoint\\\\": \\\\"[^\\\\]*')" '\\"/api/contact'
+
 echo "--- commit kedua menumpuk di branch yang sama"
 has "commit kedua punya induk" "$(state)" '"parents": \["'
 
