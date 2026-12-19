@@ -19,6 +19,7 @@ backend/
 ├── create_admin.py              Skrip terminal: buat atau atur ulang akun admin
 ├── requirements.txt             Pustaka Python
 ├── Dockerfile                   Dibangun dari AKAR proyek (lihat ../docker-compose.yml)
+├── gerbang/                     Penyaring nginx untuk jalur formulir publik: hanya POST /api/contact dan POST /api/apply yang lolos (lihat bagian Formulir untuk website publik)
 ├── .env.example                 Contoh pengaturan. Salin menjadi .env (TIDAK masuk Git)
 └── app/
     ├── core/                    Fondasi yang dipakai semua fitur
@@ -34,9 +35,11 @@ backend/
     │   ├── branding.py          Logo, favicon, ikon aplikasi, tipe berkas
     │   ├── colors.py            Periksa bentuk warna dan turunan warna tema (pilihan warna tidak dibatasi)
     │   ├── publish.py           Bentuk berkas website statis dan kirim ke GitHub Pages lewat API GitHub
+    │   ├── applications.py      Tabel lamaran dan aturan CV (jenis, ukuran, isi berkas harus cocok dengan jenisnya)
     │   └── pages.py             Render index.html dan 404.html sesuai isian admin
     └── routers/                 Alamat API dan halaman, satu berkas per fitur
-        ├── contact.py           POST /api/contact, GET /api/health
+        ├── contact.py           POST /api/contact (formulir kontak), GET /api/health
+        ├── careers.py           POST /api/apply (formulir lamaran + CV PDF/Word, disimpan di database)
         ├── site.py              Website: variabel.js, style.css, robots, sitemap, manifest, berkas statis
         ├── admin_pages.py       Halaman /admin dan berkas pendampingnya
         ├── admin_auth.py        Masuk, keluar, ganti sandi sendiri
@@ -49,6 +52,7 @@ backend/
         ├── admin_limits.py      Batas permintaan reset sandi
         ├── admin_content.py     Simpan isi, kembalikan ke bawaan, ekspor, impor
         ├── admin_messages.py    Pesan masuk
+        ├── admin_applications.py  Lamaran masuk: daftar, unduh CV, tandai dibaca, hapus
         └── admin_upload.py      Unggah gambar
 ```
 
@@ -152,5 +156,38 @@ Menu **Terbitkan website** di admin mengirim hasil akhir website ke branch (bawa
 - Yang dikirim hanya isi `frontend/` dengan jenis berkas yang diizinkan (daftar putih: HTML, CSS, JS, gambar, font, PDF, manifest), ditambah `index.html`, `404.html`, `robots.txt`, `sitemap.xml`, dan `site.webmanifest` yang dibuat dari isian admin. Kode server, database, `.env`, pesan masuk, dan halaman admin tidak pernah ikut.
 - Server tidak memerlukan Git: berkas dikirim sebagai satu commit lewat API GitHub (blob, tree, commit, ref). Berkas yang dihapus dari website ikut hilang di branch.
 - Token GitHub (izin *Contents: Read and write* untuk satu repositori) disimpan terenkripsi seperti sandi SMTP, tidak pernah dikirim balik ke browser, dan tidak dicatat di audit.
-- `formEndpoint` yang berupa `/api/contact` dikosongkan pada hasil terbit, karena GitHub Pages tidak punya server. Isi dengan layanan seperti Web3Forms atau Formspree agar formulir tetap mengirim; bila kosong, formulir membuka aplikasi email pengunjung.
+- `formEndpoint` yang berupa `/api/contact` diganti pada hasil terbit, karena GitHub Pages tidak punya server: dengan **Alamat penerima formulir** (terowongan ke server Anda, lihat bagian Formulir untuk website publik) bila diisi di menu Terbitkan website; bila kosong, formulir memakai layanan di Tujuan formulir (Web3Forms/Formspree) atau membuka aplikasi email pengunjung.
 - Variabel `GITHUB_API` hanya untuk uji (GitHub palsu di `tests/api/github-palsu.py`).
+
+## Formulir untuk website publik (kontak dan lamaran) tanpa membuka admin
+
+Di GitHub Pages tidak ada server, sedangkan pesan kontak dan lamaran (beserta CV) harus masuk ke database di server Anda. Jalurnya dibuat sempit: **hanya dua alamat** yang terjangkau dari internet, sisanya (termasuk `/admin`) tidak.
+
+```
+Pengunjung (GitHub Pages) ──HTTPS──> Cloudflare ──terowongan──> gerbang nginx (127.0.0.1:8481) ──> server (127.0.0.1:8000) ──> database
+                                                                 hanya POST /api/contact dan POST /api/apply
+```
+
+- **`gerbang/`** (nginx): meneruskan `POST /api/contact` dan `POST /api/apply` (dan `OPTIONS` untuk pemeriksaan awal browser). Alamat lain dijawab 404, termasuk `/admin` dan `/api/admin/...`. Gerbang membatasi ukuran isi (6 MB) dan laju per pengunjung, lalu meneruskan alamat IP pengunjung asli ke server. Gerbang hanya mendengarkan di `127.0.0.1`.
+- **Terowongan** (`cloudflared`, gratis): menyambungkan gerbang ke internet tanpa membuka port router. Dengan `--url` tanpa akun, alamatnya acak (`https://....trycloudflare.com`) dan **berubah setiap terowongan dimulai ulang**. Untuk alamat tetap, buat terowongan bernama di akun Cloudflare gratis dan domain Anda.
+- Dinyalakan hanya bila diminta, supaya pemasangan biasa tidak membuka apa pun:
+
+```
+docker compose --profile publik up -d          # menyalakan gerbang dan terowongan
+docker compose logs terowongan                 # alamat https://....trycloudflare.com ada di sini
+docker compose --profile publik stop gerbang terowongan   # mematikan jalur publik
+```
+
+- Setelah alamat terowongan diketahui, isi di admin: menu **Terbitkan website → Alamat penerima formulir** dengan `https://alamat-terowongan/api/contact`, lalu **Terbitkan website sekarang**. Website publik lalu mengirim formulir kontak ke alamat itu dan lamaran ke alamat yang sama dengan akhiran `/api/apply` (diturunkan otomatis).
+- Server mengizinkan asal website publik lewat `ALLOWED_ORIGINS` di `.env` (mis. `https://pemilik.github.io`). Tanpa itu, browser menolak jawabannya.
+- Alamat IP pengunjung dibaca dari header yang ditambahkan gerbang **hanya bila permintaan datang dari loopback** (proses di komputer yang sama). Komputer lain tidak bisa memalsukannya. Untuk server di belakang proxy lain, tetap pakai `TRUST_PROXY=1`.
+
+### Lamaran kerja
+
+Tombol **Lamar** di tiap lowongan membuka formulir (nama, email, telepon, pengantar, **unggah CV PDF atau Word**, maks 5 MB). Hasilnya masuk ke tabel `job_applications` dan dibaca di menu admin **Lamaran masuk**.
+
+- Isi CV diperiksa: harus benar-benar PDF/.doc/.docx (tanda pengenal di dalam berkas), bukan sekadar nama berkas. Berkas lain (`.exe`, `.php.pdf`, teks bernama `.pdf`) ditolak.
+- CV disimpan di **database**, bukan di folder gambar `assets/img` yang terbuka untuk umum. Hanya admin yang masuk yang bisa mengunduh (`GET /api/admin/applications/{id}/cv`, sebagai lampiran, tercatat di audit).
+- Tabel `job_applications` dibuat otomatis bila belum ada, dan juga ada di `database/schema.sql`.
+- Tanpa alamat penerima (formulir tidak diarahkan ke server), tombol Lamar kembali ke cara lama: membuka email karir.
+- Alamat penerima lamaran diturunkan dari **Alamat tujuan formulir** (`…/api/contact` menjadi `…/api/apply`), atau diisi sendiri di **Teks halaman → Formulir lamaran kerja**.

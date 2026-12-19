@@ -4,7 +4,7 @@ Website profil perusahaan satu halaman, dua bahasa (Indonesia dan Inggris). HTML
 
 | Berkas / folder | Fungsi |
 |---|---|
-| `index.html` | Halaman utama: kerangka semua bagian dan kumpulan ikon (sprite SVG) |
+| `index.html` | Halaman utama: kerangka semua bagian, jendela rincian berita/proyek, jendela lamaran kerja (unggah CV), dan kumpulan ikon (sprite SVG) |
 | `404.html` | Halaman "tidak ditemukan" |
 | `css/style.css` | Seluruh tampilan, termasuk versi cetak dan layar kecil |
 | `js/variabel.js` | **Data perusahaan dan teks isi bawaan** (nama, kontak, warna, layanan, dan lainnya). Inilah yang diubah admin |

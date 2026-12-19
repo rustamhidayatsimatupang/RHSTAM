@@ -94,7 +94,7 @@ Setelah membuat ZIP, skrip memeriksa sendiri isinya: tiap nama berkas harus berp
 | Proyek & Klien | Portofolio dengan **tombol filter** per bidang usaha, jendela rincian tiap proyek (dengan ajakan "Diskusikan proyek serupa"), deretan klien, testimoni |
 | Tim Manajemen | Kartu pimpinan |
 | Berita | Kartu berita, dibuka dalam jendela artikel |
-| Karir | Lowongan dengan tombol *Lamar* (membuka email) |
+| Karir | Lowongan dengan tombol *Lamar* yang membuka formulir lamaran dan unggah CV (PDF/Word); hasilnya dibaca di menu admin *Lamaran masuk* |
 | FAQ | Pertanyaan yang sering diajukan |
 | **Kontak** | Alamat, telepon, email, WhatsApp, jam operasional, media sosial, formulir pesan, peta Google Maps, petunjuk arah |
 | Tombol melayang | WhatsApp di pojok kanan bawah, dan tombol **kembali ke atas** yang muncul setelah menggulir |
@@ -123,7 +123,7 @@ Proyek ini terdiri dari tiga aplikasi yang terpisah (website publik, panel admin
 │   ├── css/admin.css
 │   └── js/
 │       ├── main.js           Titik masuk: memasang semua bagian
-│       ├── bantu.js, state.js, kolom.js, daftar.js, render.js, pesan.js
+│       ├── bantu.js, state.js, kolom.js, daftar.js, render.js, pesan.js, lamaran.js
 │       ├── skema/            Isi tiap menu admin (satu berkas per menu: identitas, kontak, layanan, ...)
 │       ├── terbit.js         Menu Terbitkan website (GitHub Pages)
 │       ├── akun/             Kartu menu Akun (kelola admin, email server, templat email, batas reset)
@@ -398,7 +398,7 @@ Warna logo dan favicon ikut variabel warna (bentuknya tetap). Logo ada di `front
 - [ ] Coba klik tombol WhatsApp, telepon, email, dan Petunjuk arah
 - [ ] Sesuaikan **warna merek** di `frontend/js/variabel.js` dengan identitas perusahaan, lalu jalankan `scripts\terapkan-variabel.ps1`
 - [ ] Hapus atau ganti **klien, testimoni, proyek, angka pencapaian, sertifikasi, dan nama tim** yang fiktif. Mencantumkan klien atau sertifikat yang tidak benar bisa menimbulkan masalah hukum
-- [ ] Ganti atau kosongkan lowongan karir di `frontend/js/variabel.js` bagian LOWONGAN KARIR (`careerNTitle` dikosongkan = lowongan hilang), lalu cek tujuan tombol Lamar (`careersEmail` di `variabel.js`)
+- [ ] Ganti atau kosongkan lowongan karir di `frontend/js/variabel.js` bagian LOWONGAN KARIR (`careerNTitle` dikosongkan = lowongan hilang), lalu uji tombol Lamar: kirim satu lamaran dengan CV lalu pastikan muncul di menu Lamaran masuk (`careersEmail` hanya dipakai bila website belum terhubung ke server)
 - [ ] Ganti berita contoh dengan berita asli, atau kosongkan `news: []`
 - [ ] Pasang layanan formulir (Web3Forms atau Formspree) dan **uji kirim satu pesan**
 - [ ] Ganti logo dan favicon

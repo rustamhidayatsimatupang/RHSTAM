@@ -14,6 +14,7 @@ Ditulis dengan JavaScript biasa (modul ES), tanpa framework dan tanpa langkah bu
 | `js/dialog.js` | Kotak dialog dengan beberapa pilihan |
 | `js/kolom.js`, `js/daftar.js` | Satu kolom isian, dan daftar item (tambah, hapus, ubah urutan) |
 | `js/pesan.js` | Menu Pesan masuk |
+| `js/lamaran.js` | Menu Lamaran masuk: daftar pelamar, unduh CV, tandai dibaca, hapus |
 | `js/terbit.js` | Menu Terbitkan website ke GitHub Pages |
 | `js/masuk/` | Masuk, daftar akun pertama, lupa kata sandi, ikon mata di kolom sandi |
 | `js/akun/` | Menu Akun: ganti sandi, kelola admin, server email, templat email, batas reset |

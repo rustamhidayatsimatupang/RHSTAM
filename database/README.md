@@ -9,6 +9,7 @@ psql -U website_user -d website -f database/schema.sql
 | Tabel | Fungsi |
 |---|---|
 | `contact_messages` | Pesan dari formulir kontak website (dibaca di menu Pesan masuk) |
+| `job_applications` | Lamaran dari tombol Lamar: data pelamar dan CV (PDF/Word, kolom `cv_data`) yang dibaca dan diunduh admin di menu Lamaran masuk |
 | `site_settings` | Isi website yang diubah admin (kunci → nilai) |
 | `admin_users` | Akun admin. Kata sandi hanya disimpan sebagai hash |
 | `admin_audit` | Catatan siapa masuk, mengubah, atau menghapus apa |
