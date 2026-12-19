@@ -28,3 +28,40 @@ services:
       - ./frontend:/srv/frontend:ro
       - ./frontend/assets/img:/srv/frontend/assets/img
     restart: unless-stopped
+
+  # ---- Jalur formulir untuk website publik (GitHub Pages). TIDAK ikut menyala bila tidak diminta:
+  #        docker compose --profile publik up -d
+  # gerbang  : nginx kecil di 127.0.0.1:8481, hanya meneruskan POST /api/contact dan POST /api/apply. Alamat lain (/admin, dst.) = 404.
+  # terowongan: cloudflared (gratis) menyambungkan gerbang ke internet lewat alamat https://....trycloudflare.com tanpa membuka port router.
+  #        Alamat terowongan tercetak di:  docker compose logs terowongan   (alamat berubah tiap terowongan dimulai ulang).
+  gerbang:
+    profiles: ["publik"]
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    network_mode: host
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./backend/gerbang/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./backend/gerbang/teruskan.conf:/etc/nginx/teruskan.conf:ro
+    depends_on:
+      - website-api
+    restart: unless-stopped
+
+  terowongan:
+    profiles: ["publik"]
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://127.0.0.1:8481
+    network_mode: host
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - gerbang
+    restart: unless-stopped
