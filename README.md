@@ -119,26 +119,28 @@ Proyek ini terdiri dari tiga aplikasi yang terpisah (website publik, panel admin
 │
 ├── admin/                    PANEL ADMIN (dilayani di /admin). Modul ES, satu berkas per bagian
 │   ├── index.html            Kerangka halaman masuk dan aplikasi admin
+│   ├── README.md             Peta modul admin dan cara menambah menu
 │   ├── css/admin.css
 │   └── js/
 │       ├── main.js           Titik masuk: memasang semua bagian
 │       ├── bantu.js, state.js, kolom.js, daftar.js, render.js, pesan.js
 │       ├── skema/            Isi tiap menu admin (satu berkas per menu: identitas, kontak, layanan, ...)
-│       ├── akun/             Kartu menu Akun (kelola admin, email server, batas reset)
+│       ├── terbit.js         Menu Terbitkan website (GitHub Pages)
+│       ├── akun/             Kartu menu Akun (kelola admin, email server, templat email, batas reset)
 │       └── masuk/            Masuk, lupa kata sandi, daftar akun pertama, ikon mata
 │
 ├── backend/                  SERVER (FastAPI). Peta kode lengkap ada di backend/README.md
 │   ├── main.py               Pintu masuk tipis: merakit modul
 │   ├── app/core/             Pengaturan, database, keamanan
-│   ├── app/services/         Email, verifikasi, isi, merek, warna, render halaman
+│   ├── app/services/         Email, verifikasi, isi, merek, warna, render halaman, terbit ke GitHub Pages
 │   ├── app/routers/          Alamat API, satu berkas per fitur
 │   ├── Dockerfile, requirements.txt, .env.example, create_admin.py
 │
-├── database/schema.sql       Tabel PostgreSQL (aman dijalankan berulang)
+├── database/                 Skema PostgreSQL: schema.sql (aman dijalankan berulang) dan README.md
 ├── docker-compose.yml        Menjalankan server (dari folder akar)
-├── scripts/                  Skrip Windows: jalankan.bat, serve.ps1, terapkan-variabel.ps1, buat-paket.ps1
-├── tests/                    Uji otomatis (lihat tests/README.md)
-├── docs/                     Manual, laporan, pengamanan server (hardening.md), dan rencana (roadmap.md)
+├── scripts/                  Skrip Windows: jalankan.bat, serve.ps1, terapkan-variabel.ps1, buat-paket.ps1 (README.md di dalamnya)
+├── tests/                    Uji otomatis API dan browser (lihat tests/README.md)
+├── docs/                     Manual, laporan, pengamanan server (hardening.md), dan rencana (roadmap.md); daftar di docs/README.md
 └── README.md                 Panduan ini
 ```
 
@@ -410,6 +412,19 @@ Warna logo dan favicon ikut variabel warna (bentuknya tetap). Logo ada di `front
 
 ## Cara mempublikasikan
 
+### Cara 1 (disarankan): tombol di admin, ke GitHub Pages
+
+Panel admin tetap berjalan **hanya di komputer/jaringan lokal** Anda. Yang tampil ke publik hanyalah website statis di GitHub Pages (gratis). Admin tidak pernah ikut terbit.
+
+1. Di GitHub, buat *fine-grained personal access token* dengan izin **Contents: Read and write** pada repositori tujuan saja.
+2. Di admin, buka menu **Terbitkan website**, isi repositori (`pemilik/nama`), cabang (bawaan `gh-pages`), dan token, lalu simpan. Token disimpan terenkripsi di server dan tidak pernah ditampilkan lagi.
+3. Tekan **Terbitkan website sekarang**. Server membuat satu *commit* berisi website terbaru (isi yang Anda ubah di admin ikut).
+4. Sekali saja: di GitHub buka *Settings → Pages*, pilih *Deploy from a branch*, cabang `gh-pages`, folder `/ (root)`.
+
+Yang ikut terbit hanya berkas yang dibutuhkan pengunjung. Folder `admin/`, `backend/`, `database/`, `tests/`, `scripts/`, `docs/` dan berkas `.env` tidak pernah ikut. Karena GitHub Pages tidak punya server, alamat formulir bawaan (`/api/contact`) dikosongkan di hasil terbitan. Isi **Tujuan formulir** dengan layanan seperti Web3Forms atau Formspree, bila tidak, tombol kirim jatuh ke email.
+
+### Cara 2: unggah ZIP ke layanan lain
+
 Buat paketnya dengan `scripts\buat-paket.ps1` (lihat di atas), lalu unggah **isi** ZIP ke salah satu layanan berikut. Halaman `frontend/404.html` dikenali otomatis oleh Netlify, Cloudflare Pages, GitHub Pages, dan kebanyakan hosting.
 
 | Layanan | Biaya | Catatan |
@@ -425,7 +440,7 @@ Untuk memakai alamat sendiri seperti `www.namaperusahaan.co.id`, beli domain di 
 
 - **Konten dimuat lewat JavaScript.** Google dapat membacanya, tetapi pratinjau tautan di WhatsApp atau Facebook hanya membaca judul dan deskripsi statis di `frontend/index.html`. Itu sebabnya bagian tersebut perlu diedit manual.
 - **Satu halaman panjang.** Cocok untuk profil perusahaan sampai sekitar belasan bagian. Bila konten sudah sangat banyak, pertimbangkan halaman terpisah per layanan.
-- **Perubahan isi dilakukan dengan mengedit file.** Belum ada panel admin. Lihat `docs/roadmap.md` untuk ide pengembangan.
+- **Panel admin hanya berjalan bersama server.** Membuka `admin/index.html` langsung dari folder tidak berfungsi. Admin dibuka lewat alamat `/admin` dari server. Lihat `docs/roadmap.md` untuk ide pengembangan.
 - **Peta memerlukan internet** karena memuat Google Maps.
 - **Bergantung pada JavaScript.** Bila JavaScript dimatikan di browser, pengunjung hanya melihat pesan untuk mengaktifkannya.
 
