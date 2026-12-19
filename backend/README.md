@@ -189,7 +189,13 @@ Terowongan gratis tanpa akun mendapat alamat acak baru setiap dimulai ulang (mis
 - `gerbang/pantau-terowongan.sh` dijalankan **systemd tiap menit** (`pantau-terowongan.service` dan `.timer`). Ia membaca alamat terbaru dari log terowongan lalu memanggil `sinkron_terowongan.py` di dalam wadah server.
 - `sinkron_terowongan.py` membandingkan alamat itu dengan yang tersimpan di admin. Bila **sama**, tidak melakukan apa pun. Bila **berbeda**, ia menyimpannya lalu menerbitkan ulang ke GitHub Pages memakai fungsi dan token yang sama dengan tombol Terbitkan di admin. Tidak ada akses atau port baru.
 - Hanya alamat berbentuk `https://xxxx.trycloudflare.com` yang diterima. Catatan perubahan ada di `/var/log/pantau-terowongan.log`.
-- Memasang (di server, sekali): `cp backend/gerbang/pantau-terowongan.{service,timer} /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now pantau-terowongan.timer`. Mematikan: `systemctl disable --now pantau-terowongan.timer`.
+- Memasang (di server, sekali, sebagai root): skrip **harus** di `/usr/local/sbin`, bukan dijalankan dari folder proyek di `/root`, karena SELinux (Enforcing, bawaan RHEL) menolak layanan systemd menjalankan skrip berlabel `admin_home_t` (galat `status=203/EXEC`):
+  ```
+  install -m 755 backend/gerbang/pantau-terowongan.sh /usr/local/sbin/ && restorecon -v /usr/local/sbin/pantau-terowongan.sh
+  cp backend/gerbang/pantau-terowongan.service backend/gerbang/pantau-terowongan.timer /etc/systemd/system/
+  systemctl daemon-reload && systemctl enable --now pantau-terowongan.timer
+  ```
+  Setelah `git pull` yang mengubah skrip, salin ulang ke `/usr/local/sbin`. Mematikan: `systemctl disable --now pantau-terowongan.timer`.
 - Syaratnya repositori dan token GitHub sudah diisi di menu Terbitkan website. Tanpa itu, alamat tetap disimpan dan galatnya dicatat.
 - Waktu sela: setelah terowongan berganti alamat, formulir di website publik gagal sampai pemantau berjalan (paling lama sekitar semenit) ditambah GitHub Pages memperbarui (sekitar semenit) dan cache browser pengunjung (hingga 10 menit).
 
