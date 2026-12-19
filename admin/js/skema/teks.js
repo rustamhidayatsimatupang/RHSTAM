@@ -21,6 +21,11 @@ export const teks = { id: 'texts', icon: '\u270F\uFE0F', title: 'Teks halaman', 
     { title: 'Bagian Karir', fields: [
       bi2('careersEyebrow', 'Teks kecil di atas judul'), bi2('careersTitle', 'Judul'), bi2('careersLead', 'Kalimat pengantar', '', true),
       bi2('careersGeneral', 'Kalimat bila tidak ada posisi yang cocok', 'Diikuti alamat email lamaran kerja secara otomatis.'), bi2('careersSubjectPrefix', 'Awalan subjek email lamaran') ] },
+    { title: 'Formulir lamaran kerja (tombol Lamar)', hint: 'Teks jendela lamaran yang terbuka dari tombol Lamar. Hasil lamaran dibaca di menu Lamaran masuk.', fields: [
+      bi2('applyTitle', 'Judul (diikuti nama posisi)'), bi2('applyNameLabel', 'Label nama'), bi2('applyEmailLabel', 'Label email'), bi2('applyPhoneLabel', 'Label telepon'),
+      bi2('applyMessageLabel', 'Label pengantar singkat'), bi2('applyCvLabel', 'Label unggah CV'), bi2('applySubmit', 'Tombol kirim'), bi2('applySending', 'Teks saat mengirim'),
+      bi2('applySuccess', 'Lamaran berhasil terkirim', '', true), bi2('applyError', 'Lamaran gagal terkirim', '', true), bi2('applyErrCv', 'Galat: berkas CV tidak sesuai', '', true), bi2('applyClose', 'Tombol tutup (untuk pembaca layar)'),
+      { k: 'applyEndpoint', t: 'text', l: 'Alamat tujuan lamaran (opsional)', h: 'Kosong = otomatis dari Alamat tujuan formulir (…/api/contact menjadi …/api/apply). Isi hanya bila berbeda.' } ] },
     { title: 'Bagian FAQ', fields: [ bi2('faqEyebrow', 'Teks kecil di atas judul'), bi2('faqTitle', 'Judul'), bi2('faqLead', 'Kalimat pengantar', '', true) ] },
     { title: 'Bagian Kontak', fields: [
       bi2('contactEyebrow', 'Teks kecil di atas judul'), bi2('contactTitle', 'Judul'), bi2('contactLead', 'Kalimat pengantar', '', true),

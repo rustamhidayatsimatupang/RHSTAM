@@ -4,6 +4,7 @@ import { $, api, el, toast } from './bantu.js';
 import { control, keysOf } from './kolom.js';
 import { renderList } from './daftar.js';
 import { renderMessages } from './pesan.js';
+import { renderApplications } from './lamaran.js';
 import { renderAccount } from './akun/index.js';
 import { renderPublish } from './terbit.js';
 import { SECTIONS } from './skema/index.js';
@@ -16,6 +17,7 @@ export function renderNav() {
     if (s.group) { nav.append(el('div', { class: 'grp', text: s.group })); return; }
     const b = el('button', { class: s.id === S.current ? 'on' : '', onclick: () => go(s.id) }, s.icon + ' ' + s.title);
     if (s.id === 'messages') b.append(el('span', { class: 'badge', id: 'badge-messages', hidden: true }));
+    if (s.id === 'applications') b.append(el('span', { class: 'badge', id: 'badge-applications', hidden: true }));
     nav.append(b);
   });
 }
@@ -25,6 +27,7 @@ export async function render() {
   $('#btn-save').hidden = !!s.custom; const root = $('#content'); root.innerHTML = '';
   try {
     if (s.custom === 'messages') return await renderMessages(root);
+    if (s.custom === 'applications') return await renderApplications(root);
     if (s.custom === 'account') return renderAccount(root);
     if (s.custom === 'publish') return await renderPublish(root);
     s.blocks.forEach((b) => {

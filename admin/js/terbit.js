@@ -7,11 +7,12 @@ export async function renderPublish(root) {
   root.innerHTML = '';
   const f = { repo: el('input', { placeholder: 'pemilik/nama-repositori', autocomplete: 'off', maxlength: '201' }),
     branch: el('input', { placeholder: 'gh-pages', autocomplete: 'off', maxlength: '100', value: 'gh-pages' }),
-    token: el('input', { type: 'password', autocomplete: 'new-password', maxlength: '300' }) };
+    token: el('input', { type: 'password', autocomplete: 'new-password', maxlength: '300' }),
+    form: el('input', { placeholder: 'https://alamat-anda/api/contact', autocomplete: 'off', maxlength: '300' }) };
   const tokenHint = el('small', { text: '' }), msg = el('div', { class: 'err' }), hasil = el('div', { class: 'okmsg' }), terakhir = el('p', { class: 'hint' });
   let hapusToken = false;
   const catat = (s) => {
-    f.repo.value = s.repo || ''; f.branch.value = s.branch || 'gh-pages'; f.token.value = ''; hapusToken = false;
+    f.repo.value = s.repo || ''; f.branch.value = s.branch || 'gh-pages'; f.token.value = ''; f.form.value = s.form_url || ''; hapusToken = false;
     tokenHint.textContent = { db: 'Token tersimpan (terenkripsi). Kosongkan kolom ini bila tidak ingin menggantinya.', none: 'Belum ada token.', unreadable: 'Token tersimpan tidak bisa dibaca lagi (kunci server berubah). Isi token baru.' }[s.token_state];
     terakhir.textContent = s.last_at ? 'Terakhir diterbitkan: ' + s.last_at + ' (commit ' + s.last_commit + ', ' + s.last_count + ' berkas).' : 'Belum pernah diterbitkan.';
   };
@@ -20,7 +21,7 @@ export async function renderPublish(root) {
   const kolom = (label, input, bantu) => el('div', { class: 'field' }, el('label', { text: label }), input, bantu && (typeof bantu === 'string' ? el('small', { text: bantu }) : bantu));
   const simpan = el('button', { class: 'btn primary', type: 'button', text: 'Simpan pengaturan', onclick: async () => {
     msg.className = 'err'; msg.textContent = ''; hasil.textContent = '';
-    try { const r = await api('/api/admin/publish/settings', { method: 'POST', body: JSON.stringify({ repo: f.repo.value.trim(), branch: f.branch.value.trim(), token: f.token.value || null, clear_token: hapusToken }) }); catat(r); toast('Pengaturan disimpan.', 'good'); }
+    try { const r = await api('/api/admin/publish/settings', { method: 'POST', body: JSON.stringify({ repo: f.repo.value.trim(), branch: f.branch.value.trim(), token: f.token.value || null, clear_token: hapusToken, form_url: f.form.value.trim() }) }); catat(r); toast('Pengaturan disimpan.', 'good'); }
     catch (e) { msg.textContent = e.message; } } });
   const hapus = el('button', { class: 'btn small', type: 'button', text: 'Hapus token tersimpan', onclick: () => { hapusToken = true; f.token.value = ''; tokenHint.textContent = 'Token tersimpan akan dihapus saat Anda menekan Simpan pengaturan.'; } });
   const terbit = el('button', { class: 'btn primary', type: 'button', text: 'Terbitkan website sekarang', onclick: async () => {
@@ -37,7 +38,8 @@ export async function renderPublish(root) {
     el('div', { class: 'card' }, el('h3', { text: 'Pengaturan GitHub' }),
       el('p', { class: 'hint', text: 'Dipakai sekali; sesudah tersimpan cukup tekan Terbitkan.' }),
       el('div', { class: 'grid' }, kolom('Repositori GitHub', f.repo, 'Bentuknya pemilik/nama. Contoh: rustamhidayatsimatupang/RHSTAM'), kolom('Branch tujuan', f.branch, 'Bawaan gh-pages. Dibuat otomatis bila belum ada. Pilih branch ini di GitHub: Settings, Pages.'),
-        kolom('Token GitHub', f.token, tokenHint)),
+        kolom('Token GitHub', f.token, tokenHint),
+        kolom('Alamat penerima formulir (opsional)', f.form, 'Agar pesan dari website publik tetap masuk ke menu Pesan masuk. Isi alamat terowongan ke server ini, berbentuk https://.../api/contact. Kosong = formulir membuka aplikasi email pengunjung (atau layanan di Tujuan formulir).')),
       el('div', { class: 'row', style: 'margin-top:12px;flex-wrap:wrap' }, simpan, hapus)),
     el('div', { class: 'card' }, el('h3', { text: 'Cara membuat token (sekali saja)' }),
       el('ol', { class: 'hint' },

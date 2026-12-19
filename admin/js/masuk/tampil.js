@@ -3,6 +3,7 @@ import { $, api } from '../bantu.js';
 import { load } from '../state.js';
 import { render } from '../render.js';
 import { updateBadge } from '../pesan.js';
+import { updateBadgeApplications } from '../lamaran.js';
 
 // Token dibaca SEKALI lalu dihapus dari bilah alamat agar tidak tersisa di riwayat browser.
 export const tautan = { reset: '', confirm: '', verify: '' };
@@ -42,4 +43,4 @@ export async function showLogin() {
   (needed ? $('#su-user') : $('#lg-user')).focus();
 }
 
-export async function showApp() { $('#login-view').hidden = true; $('#app-view').hidden = false; await load(); render(); try { const m = await api('/api/admin/messages'); updateBadge(m.messages.filter((x) => !x.is_read).length); } catch (e) { /* abaikan */ } }
+export async function showApp() { $('#login-view').hidden = true; $('#app-view').hidden = false; await load(); render(); try { const m = await api('/api/admin/messages'); updateBadge(m.messages.filter((x) => !x.is_read).length); } catch (e) { /* abaikan */ } try { const a = await api('/api/admin/applications'); updateBadgeApplications(a.applications.filter((x) => !x.is_read).length); } catch (e) { /* abaikan */ } }
