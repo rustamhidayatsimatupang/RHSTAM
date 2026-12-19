@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://www.rustamhidayatsimatupang.com/sitemap.xml
+Sitemap: https://rustamhidayatsimatupang.github.io/RHSTAM/sitemap.xml

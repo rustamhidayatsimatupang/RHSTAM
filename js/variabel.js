@@ -1606,4 +1606,4 @@ window.VARIABEL = {
 
 
 /* --- perubahan dari halaman admin --- */
-Object.assign(window.VARIABEL, {"formEndpoint": "https://soil-egg-algebra-seeker.trycloudflare.com/api/contact"});
+Object.assign(window.VARIABEL, {"brand": "RHSTAM", "website": "https://rustamhidayatsimatupang.github.io/RHSTAM/", "formEndpoint": "https://soil-egg-algebra-seeker.trycloudflare.com/api/contact"});
