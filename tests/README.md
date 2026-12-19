@@ -6,6 +6,7 @@ Semua uji berjalan terhadap **server uji terpisah** (database, Mailpit, dan API 
 tests/
 ├── api/
 │   ├── site-and-admin.sh      Website publik, berkas admin, keamanan folder (kode dan .env tidak bisa diunduh), semua rute API wajib login, formulir kontak, header keamanan
+│   ├── publish.sh             Terbitkan ke GitHub Pages: isi yang diterbitkan, token terenkripsi, galat GitHub, pembatas (memakai github-palsu.py)
 │   ├── email-settings.sh      Pengaturan email di admin: validasi, sandi terenkripsi (tidak bocor), templat dipakai di email nyata, kembalikan ke bawaan
 │   └── reset-password.sh      Lupa kata sandi: pesan jelas, tautan tidak mati saat tombol ditekan ulang, SMTP rusak, masa berlaku 30 menit, pembatas
 └── browser/
@@ -51,3 +52,11 @@ npx eslint admin/js                   # galat nama dan impor JavaScript (aturan 
 
 - Setiap perbaikan galat sebaiknya ditambah satu uji yang gagal sebelum perbaikan dan lulus sesudahnya.
 - Uji yang memeriksa perilaku (bukan sekadar "halaman terbuka"): periksa isi jawaban, kode status, dan keadaan di database.
+
+## Uji penerbitan (GitHub palsu)
+
+`tests/api/publish.sh` menguji menu Terbitkan website tanpa menyentuh GitHub asli. `tests/api/github-palsu.py` meniru bagian API Git Data yang dipakai (repo, blobs, trees, commits, refs) dan menyimpan hasilnya untuk diperiksa. Jalankan server uji dengan `-e GITHUB_API=http://<nama-wadah-github-palsu>:8450`, lalu:
+
+```
+B=... G=... M=... DB=... API=... bash tests/api/publish.sh
+```

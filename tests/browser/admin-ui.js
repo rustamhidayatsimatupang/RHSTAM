@@ -50,7 +50,7 @@
       await until(() => !$('#app-view').hidden);
       t('login benar: aplikasi admin tampil', !$('#app-view').hidden && $('#login-view').hidden);
       await until(() => $$('#nav button').length > 5);
-      const nav = $$('#nav button'); t('menu samping memuat semua 13 menu', nav.length === 13, 'menu=' + nav.length);
+      const nav = $$('#nav button'); t('menu samping memuat semua 14 menu', nav.length === 14, 'menu=' + nav.length);
       t('judul halaman terisi', ($('#page-title').textContent || '').length > 0);
 
       // ---------- setiap menu dapat dibuka tanpa galat
@@ -200,6 +200,38 @@
       const kembaliTpl = await (await fetch('/api/admin/email-settings')).json();
       t('Kembalikan ke bawaan: templat kembali dan judul asli pulih', kembaliTpl.templates.signup.custom === false && kembaliTpl.templates.signup.subject === judulAsli, kembaliTpl.templates.signup.subject);
       const lim = $('#content input[type=number][max="20"]'); t('kartu batas menampilkan angka 1-20', !!lim && Number(lim.value) >= 1 && Number(lim.value) <= 20, lim && lim.value);
+
+      // ---------- menu Terbitkan website
+      const iTerbit = $$('#nav button').findIndex((b) => /Terbitkan website/.test(b.textContent)); $$('#nav button')[iTerbit].click(); await sleep(900);
+      const jdl = $$('#content h3').map((h) => h.textContent);
+      for (const k of ['Terbitkan ke GitHub Pages', 'Pengaturan GitHub', 'Cara membuat token (sekali saja)', 'Perlu diketahui']) t('menu Terbitkan: kartu "' + k + '" tampil', jdl.includes(k), jdl.join('|'));
+      const kpg = $$('#content .card').find((c) => c.querySelector('h3') && c.querySelector('h3').textContent === 'Pengaturan GitHub');
+      const tok = kpg.querySelector('input[type=password]');
+      t('kolom Token GitHub bertipe password dan kosong', !!tok && tok.value === '');
+      t('tombol Terbitkan ada', !!$$('#content button').find((b) => /Terbitkan website sekarang/.test(b.textContent)));
+      t('menu Terbitkan: belum pernah diterbitkan', /Belum pernah diterbitkan/.test($('#content').innerText));
+      $$('#content button').find((b) => /Terbitkan website sekarang/.test(b.textContent)).click();
+      await until(() => /Isi nama repositori GitHub dulu/.test($("#content").innerText), 5000);
+      t('terbit tanpa pengaturan: pesan jelas', /Isi nama repositori GitHub dulu/.test($('#content').innerText), $('#content').innerText.slice(0, 200));
+      const ins = kpg.querySelectorAll('input:not([type=password])');
+      ins[0].value = 'salah tanpa garis'; $$('button', kpg).find((b) => /Simpan pengaturan/.test(b.textContent)).click();
+      await until(() => /pemilik\/nama/.test($('#content').innerText), 4000);
+      t('repositori salah bentuk: pesan jelas', /pemilik\/nama/.test($('#content').innerText));
+      ins[0].value = 'uji/situs'; tok.value = 'TOKEN-UJI-BENAR'; $$('button', kpg).find((b) => /Simpan pengaturan/.test(b.textContent)).click();
+      await until(() => /Token tersimpan/.test($('#content').innerText), 4000);
+      t('simpan pengaturan: status token tersimpan, kolom token dikosongkan', /Token tersimpan/.test($('#content').innerText) && kpg.querySelector('input[type=password]').value === '');
+      const apiPub = await (await fetch('/api/admin/publish')).text();
+      t('API tidak mengirim balik token', !/TOKEN-UJI-BENAR/.test(apiPub) && /"token_state":"db"/.test(apiPub));
+      // pindah ke menu Terbitkan dengan perubahan belum disimpan: dialog muncul dulu
+      $$('#nav button')[0].click(); await until(() => /Identitas/.test($('#page-title').textContent), 3000);
+      const nmT = $('[data-key="name"]'); nmT.value = nmT.value + ' T'; nmT.dispatchEvent(new Event('input', { bubbles: true }));
+      $$('#nav button')[iTerbit].click(); await until(() => !!$('.dlg-lapis'), 3000);
+      $$('.dlg button').find((x) => x.textContent === 'Jangan simpan').click(); await until(() => /Terbitkan ke GitHub Pages/.test($('#content').innerText), 4000);
+      t('perubahan dibuang lewat dialog sebelum membuka menu Terbitkan', $('#dirty').hidden);
+      $$('#content button').find((b) => /Terbitkan website sekarang/.test(b.textContent)).click();
+      await until(() => /Website diterbitkan \(/.test($('#content').innerText) || ($('#content .err') && $('#content .err').textContent.length > 0), 20000);
+      t('terbit lewat tombol: berhasil dengan alamat GitHub Pages', /diterbitkan/.test($('#content').innerText) && /github\.io/.test($('#content').innerText), $('#content').innerText.slice(0, 260));
+      t('sesudah terbit: waktu terakhir diterbitkan tampil', /Terakhir diterbitkan:/.test($('#content').innerText));
 
       // ---------- pesan masuk
       const iPesan = $$('#nav button').findIndex((b) => /Pesan masuk/.test(b.textContent)); $$('#nav button')[iPesan].click(); await sleep(700);
