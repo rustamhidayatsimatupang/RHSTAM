@@ -6,12 +6,15 @@ Semua uji berjalan terhadap **server uji terpisah** (database, Mailpit, dan API 
 tests/
 ├── api/
 │   ├── site-and-admin.sh      Website publik, berkas admin, keamanan folder (kode dan .env tidak bisa diunduh), semua rute API wajib login, formulir kontak, header keamanan
+│   ├── lamaran.sh             Lamaran kerja: kirim CV (PDF/Word), aturan berkas (CV palsu, .exe, terlalu besar), tersimpan utuh di database, menu admin: daftar, unduh, baca, hapus
+│   ├── gerbang.sh             Gerbang formulir publik (nginx): hanya POST /api/contact dan /api/apply lolos, /admin dan /api/admin/* tidak pernah sampai ke server, batas ukuran dan laju, CORS
 │   ├── publish.sh             Terbitkan ke GitHub Pages: isi yang diterbitkan, token terenkripsi, galat GitHub, pembatas (memakai github-palsu.py)
 │   ├── email-settings.sh      Pengaturan email di admin: validasi, sandi terenkripsi (tidak bocor), templat dipakai di email nyata, kembalikan ke bawaan
 │   └── reset-password.sh      Lupa kata sandi: pesan jelas, tautan tidak mati saat tombol ditekan ulang, SMTP rusak, masa berlaku 30 menit, pembatas
 └── browser/
-    ├── admin-ui.js            Panel admin di Chrome: masuk, mata sandi, lupa sandi, 13 menu, simpan isian, pindah menu dengan dialog simpan/buang/batal, warna bebas, kartu Akun (Email server dan Templat email), keluar
-    ├── proxy.py               Penyisip skrip uji ke halaman /admin (hanya untuk server uji)
+    ├── lamaran-ui.js          Website publik di Chrome: tombol Lamar, formulir lamaran dengan unggah CV, penolakan berkas salah, formulir kontak lewat server
+    ├── admin-ui.js            Panel admin di Chrome: masuk, mata sandi, lupa sandi, 15 menu, Lamaran masuk (unduh CV), simpan isian, pindah menu dengan dialog simpan/buang/batal, warna bebas, kartu Akun (Email server dan Templat email), keluar
+    ├── proxy.py               Penyisip skrip uji ke halaman /admin atau halaman lain lewat UJI_PAGES (hanya untuk server uji)
     └── run.sh                 Menyiapkan akun uji dan proxy (siapkan | bersih)
 ```
 
@@ -60,3 +63,15 @@ npx eslint admin/js                   # galat nama dan impor JavaScript (aturan 
 ```
 B=... G=... M=... DB=... API=... bash tests/api/publish.sh
 ```
+
+## Uji lamaran dan gerbang formulir
+
+```
+B=http://127.0.0.1:8330 M=http://127.0.0.1:8026 API=uji-api DB=uji-pg bash tests/api/lamaran.sh
+API=uji-api DB=uji-pg REPO=$PWD bash tests/api/gerbang.sh      # menjalankan nginx gerbang sementara di jaringan wadah API uji
+```
+
+- `lamaran.sh` memakai berkas contoh (PDF, .doc, .docx asli dan berkas palsu) dan memeriksa langsung isi tabel `job_applications`. Uji pembatas memakai beberapa lamaran sekaligus, jadi **mulai ulang wadah API uji** sebelum menjalankan uji lain.
+- `gerbang.sh` butuh server uji dengan `-e ALLOWED_ORIGINS=https://uji.github.io` untuk pemeriksaan CORS.
+- Uji browser website publik: jalankan proxy dengan `-e UJI_PAGES=/` dan `lamaran-ui.js` sebagai `/uji.js`, lalu buka `/` di Chrome.
+- Jangan jalankan terhadap server produksi: uji membuat lamaran dan pesan palsu.

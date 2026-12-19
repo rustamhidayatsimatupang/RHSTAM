@@ -5,6 +5,7 @@ import urllib.request
 
 UP = os.environ["UPSTREAM"]
 SCRIPT = open("/uji.js", encoding="utf-8").read()
+PAGES = tuple(os.environ.get("UJI_PAGES", "/admin,/admin/").split(","))   # halaman yang disisipi skrip uji (bawaan: admin; uji website publik memakai "/")
 PREFIX = "<script>window.__UJI=" + '{"user":"Rustam","pass":"SandiUji-12345"}' + ";</script>"
 
 
@@ -20,7 +21,7 @@ class H(http.server.BaseHTTPRequestHandler):
             r = e
         data = r.read()
         ct = r.headers.get("Content-Type", "")
-        if self.path.split("?")[0] in ("/admin", "/admin/") and "text/html" in ct:
+        if self.path.split("?")[0] in PAGES and "text/html" in ct:
             data = data.replace(b"</body>", (PREFIX + "<script>" + SCRIPT + "</script></body>").encode("utf-8"), 1)
         self.send_response(r.status if hasattr(r, "status") else r.code)
         for k, v in r.headers.items():

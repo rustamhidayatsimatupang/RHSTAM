@@ -50,7 +50,7 @@
       await until(() => !$('#app-view').hidden);
       t('login benar: aplikasi admin tampil', !$('#app-view').hidden && $('#login-view').hidden);
       await until(() => $$('#nav button').length > 5);
-      const nav = $$('#nav button'); t('menu samping memuat semua 14 menu', nav.length === 14, 'menu=' + nav.length);
+      const nav = $$('#nav button'); t('menu samping memuat semua 15 menu', nav.length === 15, 'menu=' + nav.length);
       t('judul halaman terisi', ($('#page-title').textContent || '').length > 0);
 
       // ---------- setiap menu dapat dibuka tanpa galat
@@ -236,6 +236,24 @@
       // ---------- pesan masuk
       const iPesan = $$('#nav button').findIndex((b) => /Pesan masuk/.test(b.textContent)); $$('#nav button')[iPesan].click(); await sleep(700);
       t('menu Pesan masuk menampilkan pesan uji', /Halo, ini uji/.test($('#content').innerText) || /Belum ada pesan/.test($('#content').innerText));
+
+      // ---------- lamaran masuk (lamaran dikirim seperti pengunjung: formulir multipart dengan CV)
+      const fd = new FormData(); fd.append('position', 'Akuntan Uji'); fd.append('name', 'Pelamar Admin Uji'); fd.append('email', 'pelamar.admin@contoh.id'); fd.append('message', 'Pengantar lamaran uji.');
+      fd.append('cv', new File(['%PDF-1.4\nisi cv uji\n%%EOF\n'], 'CV Pelamar.pdf', { type: 'application/pdf' }));
+      const rl = await fetch('/api/apply', { method: 'POST', body: fd }); t('lamaran uji terkirim dari browser', rl.status === 200, 'status=' + rl.status);
+      const iLam = $$('#nav button').findIndex((b) => /Lamaran masuk/.test(b.textContent)); t('menu Lamaran masuk ada di samping', iLam >= 0);
+      $$('#nav button')[iLam].click(); await until(() => /Pelamar Admin Uji/.test($('#content').innerText));
+      t('lamaran tampil: nama dan posisi', /Pelamar Admin Uji — Akuntan Uji/.test($('#content').innerText), $('#content').innerText.slice(0, 200));
+      t('lamaran tampil: email, pengantar, dan nama berkas CV', /pelamar\.admin@contoh\.id/.test($('#content').innerText) && /Pengantar lamaran uji/.test($('#content').innerText) && /CV: CV Pelamar\.pdf/.test($('#content').innerText));
+      const unduh = $$('#content a').find((a) => a.textContent === 'Unduh CV');
+      t('ada tombol Unduh CV menuju alamat admin', !!unduh && /\/api\/admin\/applications\/\d+\/cv$/.test(unduh.getAttribute('href')));
+      const rcv = await fetch(unduh.getAttribute('href')); const bcv = await rcv.text();
+      t('CV bisa diunduh (admin masuk) dan isinya utuh', rcv.status === 200 && /^%PDF-1\.4/.test(bcv) && /isi cv uji/.test(bcv) && /attachment/.test(rcv.headers.get('content-disposition') || ''));
+      t('lencana lamaran belum dibaca tampil', $('#badge-applications') && !$('#badge-applications').hidden && Number($('#badge-applications').textContent) >= 1);
+      $$('#content button').find((b) => /Tandai sudah dibaca/.test(b.textContent)).click(); await until(() => !$$('#content .msg.unread').length);
+      t('tandai dibaca: lencana hilang dan kartu tidak lagi menonjol', $('#badge-applications').hidden === true);
+      window.confirm = () => true; $$('#content button').find((b) => b.textContent === 'Hapus').click(); await until(() => /Belum ada lamaran masuk/.test($('#content').innerText));
+      t('hapus lamaran: daftar kosong', /Belum ada lamaran masuk/.test($('#content').innerText));
 
       // ---------- keluar
       $('#btn-logout').click(); await until(() => !$('#login-view').hidden);
