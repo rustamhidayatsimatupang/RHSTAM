@@ -32,7 +32,8 @@ backend/
     │   ├── verification.py      Token verifikasi email
     │   ├── content.py           Nilai bawaan (variabel.js), perubahan admin, validasi nilai
     │   ├── branding.py          Logo, favicon, ikon aplikasi, tipe berkas
-    │   ├── colors.py            Kontras dan turunan warna tema
+    │   ├── colors.py            Periksa bentuk warna dan turunan warna tema (pilihan warna tidak dibatasi)
+    │   ├── publish.py           Bentuk berkas website statis dan kirim ke GitHub Pages lewat API GitHub
     │   └── pages.py             Render index.html dan 404.html sesuai isian admin
     └── routers/                 Alamat API dan halaman, satu berkas per fitur
         ├── contact.py           POST /api/contact, GET /api/health
@@ -44,6 +45,7 @@ backend/
         ├── admin_users.py       Kelola akun admin
         ├── admin_email.py       Status SMTP, email uji, verifikasi email
         ├── admin_email_settings.py  Isi server SMTP dan sandi, ubah templat email (menu Akun)
+        ├── admin_publish.py     Pengaturan dan tombol Terbitkan website ke GitHub Pages
         ├── admin_limits.py      Batas permintaan reset sandi
         ├── admin_content.py     Simpan isi, kembalikan ke bawaan, ekspor, impor
         ├── admin_messages.py    Pesan masuk
@@ -142,3 +144,13 @@ Menu **Akun** punya dua kartu: **Email server** (server SMTP, port, pengamanan, 
 - **Sandi SMTP** disimpan **terenkripsi** (Fernet, kunci turunan `SESSION_SECRET`), tidak pernah dikirim balik ke browser (API hanya menjawab statusnya), dan tidak dicatat di audit. Bila `SESSION_SECRET` diganti, sandi tersimpan tidak terbaca lagi dan harus diisi ulang.
 - **Templat** memakai penanda `{nama}`, `{tautan}` (wajib), `{berlaku}`, `{website}`. Penanda lain ditolak. Penggantian memakai pencocokan sederhana, bukan format Python, jadi teks bebas tidak bisa menjalankan apa pun. Tombol **Kembalikan ke bawaan** menghapus templat buatan.
 - Tabel `email_settings` dibuat otomatis bila belum ada, jadi pembaruan tidak butuh langkah database terpisah.
+
+## Terbitkan website ke GitHub Pages
+
+Menu **Terbitkan website** di admin mengirim hasil akhir website ke branch (bawaan `gh-pages`) repositori GitHub. Admin dan server tetap hanya di jaringan Anda.
+
+- Yang dikirim hanya isi `frontend/` dengan jenis berkas yang diizinkan (daftar putih: HTML, CSS, JS, gambar, font, PDF, manifest), ditambah `index.html`, `404.html`, `robots.txt`, `sitemap.xml`, dan `site.webmanifest` yang dibuat dari isian admin. Kode server, database, `.env`, pesan masuk, dan halaman admin tidak pernah ikut.
+- Server tidak memerlukan Git: berkas dikirim sebagai satu commit lewat API GitHub (blob, tree, commit, ref). Berkas yang dihapus dari website ikut hilang di branch.
+- Token GitHub (izin *Contents: Read and write* untuk satu repositori) disimpan terenkripsi seperti sandi SMTP, tidak pernah dikirim balik ke browser, dan tidak dicatat di audit.
+- `formEndpoint` yang berupa `/api/contact` dikosongkan pada hasil terbit, karena GitHub Pages tidak punya server. Isi dengan layanan seperti Web3Forms atau Formspree agar formulir tetap mengirim; bila kosong, formulir membuka aplikasi email pengunjung.
+- Variabel `GITHUB_API` hanya untuk uji (GitHub palsu di `tests/api/github-palsu.py`).
