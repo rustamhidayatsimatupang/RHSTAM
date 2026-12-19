@@ -1606,4 +1606,4 @@ window.VARIABEL = {
 
 
 /* --- perubahan dari halaman admin --- */
-Object.assign(window.VARIABEL, {"website": "https://rustamhidayatsimatupang.github.io/RHSTAM/", "brand": "RHS", "name": "PT RHSTAM", "formEndpoint": "https://pastor-panel-governor-thursday.trycloudflare.com/api/contact"});
+Object.assign(window.VARIABEL, {"website": "https://rustamhidayatsimatupang.github.io/RHSTAM/", "brand": "RHS", "name": "PT RHSTAM", "formEndpoint": "https://drop-pirates-durham-meals.trycloudflare.com/api/contact"});
