@@ -1,0 +1,13 @@
+# Satu kali pengecekan alamat terowongan (dipanggil oleh pantau-terowongan.timer). Lihat pantau-terowongan.sh.
+[Unit]
+Description=Perbarui website publik bila alamat terowongan formulir berubah
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/root/Project/backend/gerbang/pantau-terowongan.sh
+# dibatasi: tidak perlu hak khusus selain Docker yang sudah dimiliki root
+NoNewPrivileges=true
+ProtectHome=read-only
+ReadWritePaths=/var/log

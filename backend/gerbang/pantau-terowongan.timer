@@ -1,0 +1,12 @@
+# Menjalankan pantau-terowongan.service tiap menit dan beberapa saat setelah server menyala (terowongan butuh waktu mendapat alamat).
+[Unit]
+Description=Pantau alamat terowongan formulir tiap menit
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=60s
+AccuracySec=10s
+Persistent=false
+
+[Install]
+WantedBy=timers.target
