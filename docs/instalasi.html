@@ -39,7 +39,7 @@
   <span class="pill">MANUAL INSTALASI</span>
   <h1>Memasang Website Profil Perusahaan<br>di Server Pelanggan</h1>
   <p class="sub">Panduan dari server kosong sampai website dan halaman admin siap dipakai. Untuk penjual atau penyedia template yang memasang website di server milik pelanggan, atau di server baru milik sendiri.</p>
-  <p class="sub">Versi 1.0 &nbsp;|&nbsp; Desember 2026 &nbsp;|&nbsp; Pasangan dari <i>Manual Operasional</i> (cara memakai halaman admin)</p>
+  <p class="sub">Versi 1.1 &nbsp;|&nbsp; Desember 2026 &nbsp;|&nbsp; Pasangan dari <i>Manual Operasional</i> (cara memakai halaman admin)</p>
 </div>
 
 <h2>Daftar isi</h2>
@@ -264,6 +264,15 @@ systemctl reload caddy</pre>
 <li>Ubah isian <b>Alamat website</b> di admin menjadi alamat HTTPS final (menu Identitas), agar Google dan pratinjau tautan benar.</li>
 <li>Bila formulir kontak mengirim ke alamat lain, sesuaikan <code>formEndpoint</code> (lihat <i>Manual Operasional</i>).</li>
 </ul>
+
+<h3>8.4 Alternatif tanpa membuka server ke internet: GitHub Pages dari tombol admin</h3>
+<p>Bila server hanya ada di jaringan kantor dan Anda ingin website tetap bisa dilihat publik, jangan buka port server. Biarkan <b>admin dan database tetap lokal</b>, lalu terbitkan salinan statis website ke GitHub Pages (gratis, HTTPS otomatis) dari menu admin <b>Terbitkan website</b>.</p>
+<ol>
+<li>Buat token GitHub <i>fine-grained</i> untuk satu repositori dengan izin <b>Contents: Read and write</b>.</li>
+<li>Di admin isi menu <b>Terbitkan website</b> (repositori <code>pemilik/nama</code>, cabang <code>gh-pages</code>, token), simpan, lalu tekan <b>Terbitkan website sekarang</b>. Token disimpan terenkripsi (kuncinya diturunkan dari <code>SESSION_SECRET</code>, jadi <b>jangan mengganti <code>SESSION_SECRET</code></b> tanpa memasukkan token lagi).</li>
+<li>Di GitHub: <b>Settings &rarr; Pages &rarr; Deploy from a branch</b>, cabang <code>gh-pages</code>, folder <code>/ (root)</code>.</li>
+</ol>
+<p>Server memerlukan akses keluar ke <code>api.github.com</code> (port 443). Hanya berkas website publik yang terkirim; <code>admin/</code>, <code>backend/</code>, <code>database/</code>, <code>.env</code>, dan folder lain tidak pernah ikut. Formulir kontak bawaan tidak berjalan di GitHub Pages: isi <b>Tujuan formulir</b> dengan Web3Forms atau Formspree. Langkah lengkapnya ada di <i>Manual Operasional</i> bagian 4.11.</p>
 
 <h2>9. Mengamankan server</h2>
 <p>Daftar ini sebagian sudah dilakukan otomatis oleh pemasangan, sebagian harus Anda kerjakan.</p>

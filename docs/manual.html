@@ -73,6 +73,7 @@
 <tr><td>Teks halaman</td><td>Judul tiap bagian, kalimat pengantar, nama menu, tombol, formulir, footer, halaman 404, pesan WhatsApp</td></tr>
 <tr><td>Warna dan tampilan</td><td>Warna merek, serta tampilkan atau sembunyikan bagian</td></tr>
 <tr><td>Pesan masuk</td><td>Pesan dari formulir kontak di website</td></tr>
+<tr><td>Terbitkan website</td><td>Mengirim website terbaru ke GitHub Pages (gratis) dengan satu tombol. Admin tetap hanya di komputer lokal</td></tr>
 <tr><td>Akun</td><td>Kata sandi, kelola admin, server email (SMTP) dan sandinya, templat kata-kata email, batas reset sandi, cadangan, kembalikan ke bawaan</td></tr>
 </table>
 
@@ -214,6 +215,17 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <div class="warn"><b>Alamat yang tidak aman ditolak.</b> Kolom alamat (media sosial, alamat website, logo, ikon, foto, brosur, peta, tujuan formulir) hanya menerima alamat <code>https://</code> atau <code>http://</code>, atau berkas hasil unggahan (<code>assets/img/…</code>). Alamat seperti <code>javascript:…</code>, alamat berkas yang naik folder (<code>../</code>), dan peta selain Google Maps ditolak dengan pesan, dan <b>tidak ada satu pun isian yang tersimpan</b> selama masih ada yang salah. Perbaiki kolom yang disebut pada pesan, lalu simpan lagi. Ini mencegah perubahan yang tidak sengaja atau berbahaya membuat website menjalankan kode asing.</div>
 <div class="box"><b>Yang tidak ditampilkan di admin sengaja.</b> Pengaturan teknis seperti jenis huruf, kerapatan sudut, tinggi header, dan warna turunan tidak ada di admin, karena salah isi bisa merusak tampilan. Warna cukup diatur dari dua warna di menu <b>Warna dan tampilan</b>.</div>
 
+<h3>4.11 Menerbitkan website ke internet (GitHub Pages)</h3>
+<p>Halaman admin sengaja <b>hanya bisa dibuka dari komputer atau jaringan lokal Anda</b>. Yang dilihat publik adalah salinan statis website yang Anda kirim ke GitHub Pages (gratis). Halaman admin, database, dan kata sandi tidak pernah ikut terkirim.</p>
+<p><b>Persiapan, cukup sekali:</b></p>
+<ol>
+<li>Siapkan repositori GitHub (boleh publik). Di GitHub buka <b>Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens &rarr; Generate new token</b>. Pada <b>Repository access</b> pilih <b>Only select repositories</b> dan pilih repositori itu saja. Pada <b>Permissions &rarr; Repository permissions</b> atur <b>Contents</b> menjadi <b>Read and write</b>. Salin token yang muncul (hanya tampil sekali).</li>
+<li>Di admin buka menu <b>Terbitkan website</b>. Isi <b>Repositori</b> (bentuk <code>pemilik/nama</code>), <b>Cabang</b> (bawaan <code>gh-pages</code>), dan <b>Token</b>, lalu <b>Simpan pengaturan</b>. Token disimpan terenkripsi di server dan <b>tidak pernah ditampilkan lagi</b>: kolomnya selalu kosong, dan bila dikosongkan saat menyimpan, token lama tetap dipakai.</li>
+<li>Di GitHub buka <b>Settings &rarr; Pages</b>, pilih <b>Deploy from a branch</b>, cabang <code>gh-pages</code>, folder <b>/ (root)</b>, lalu simpan.</li>
+</ol>
+<p><b>Setiap kali ingin memperbarui website publik:</b> simpan dulu semua perubahan di admin (tombol terbit menolak bila masih ada perubahan yang belum disimpan), lalu tekan <b>Terbitkan website sekarang</b>. Hasilnya satu <i>commit</i> di cabang tadi, dan GitHub memperbaruinya dalam satu sampai beberapa menit. Alamatnya berbentuk <code>https://pemilik.github.io/nama/</code>. Bila repositori bernama <code>pemilik.github.io</code>, alamatnya <code>https://pemilik.github.io/</code>.</p>
+<div class="warn"><b>Yang perlu diketahui.</b> (1) GitHub Pages tidak punya server, jadi formulir kontak bawaan tidak bisa menyimpan pesan di sana. Isi <b>Tujuan formulir</b> dengan layanan seperti Web3Forms atau Formspree, bila tidak, tombol kirim membuka aplikasi email pengunjung. Menu <b>Pesan masuk</b> hanya menampung pesan yang dikirim lewat server lokal. (2) Terbit dibatasi 6 kali per 15 menit. (3) Token yang bocor memberi orang lain akses tulis ke repositori itu. Bila curiga bocor, hapus token di GitHub dan buat yang baru. (4) Memilih repositori publik berarti seluruh isi website, termasuk teks yang Anda isi, terlihat oleh siapa saja.</div>
+
 <h2 class="pb">5. Mengelola pesan dari pengunjung</h2>
 <p>Menu <b>Pesan masuk</b> menampilkan pesan dari formulir kontak. Lencana merah di menu menunjukkan jumlah pesan yang belum dibaca.</p>
 <table>
@@ -354,6 +366,7 @@ docker compose up -d --build            # pasang ulang setelah pembaruan</pre>
 <tr><td>&#9744;</td><td>Dibuka di ponsel dan komputer.</td></tr>
 <tr><td>&#9744;</td><td>Kata sandi admin sudah diganti dari yang awal, dan HTTPS terpasang.</td></tr>
 <tr><td>&#9744;</td><td>Cadangan pertama sudah dibuat.</td></tr>
+<tr><td>&#9744;</td><td>Bila memakai GitHub Pages: token sudah dibuat khusus satu repositori, <b>Terbitkan website sekarang</b> sudah ditekan, dan alamat <code>github.io</code> sudah dibuka untuk diperiksa (bagian 4.11).</td></tr>
 <tr><td>&#9744;</td><td>Pilihan <b>Boleh muncul di Google</b> dinyalakan.</td></tr>
 </table>
 
