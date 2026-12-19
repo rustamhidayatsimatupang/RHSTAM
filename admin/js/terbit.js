@@ -36,7 +36,7 @@ export async function renderPublish(root) {
       terakhir, terbit, hasil, msg),
     el('div', { class: 'card' }, el('h3', { text: 'Pengaturan GitHub' }),
       el('p', { class: 'hint', text: 'Dipakai sekali; sesudah tersimpan cukup tekan Terbitkan.' }),
-      el('div', { class: 'grid' }, kolom('Repositori GitHub', f.repo, 'Bentuknya pemilik/nama. Contoh: rustamhidayatsimatupang/Project'), kolom('Branch tujuan', f.branch, 'Bawaan gh-pages. Dibuat otomatis bila belum ada. Pilih branch ini di GitHub: Settings, Pages.'),
+      el('div', { class: 'grid' }, kolom('Repositori GitHub', f.repo, 'Bentuknya pemilik/nama. Contoh: rustamhidayatsimatupang/RHSTAM'), kolom('Branch tujuan', f.branch, 'Bawaan gh-pages. Dibuat otomatis bila belum ada. Pilih branch ini di GitHub: Settings, Pages.'),
         kolom('Token GitHub', f.token, tokenHint)),
       el('div', { class: 'row', style: 'margin-top:12px;flex-wrap:wrap' }, simpan, hapus)),
     el('div', { class: 'card' }, el('h3', { text: 'Cara membuat token (sekali saja)' }),

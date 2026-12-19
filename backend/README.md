@@ -59,7 +59,7 @@ backend/
 Dari folder akar proyek (bukan dari `backend/`):
 
 ```
-git clone https://github.com/rustamhidayatsimatupang/Project.git     # atau: git pull
+git clone https://github.com/rustamhidayatsimatupang/RHSTAM.git     # atau: git pull
 cd Project
 cp backend/.env.example backend/.env && chmod 600 backend/.env && nano backend/.env
 mkdir -p frontend/assets/img && chown 10001:10001 frontend/assets/img    # folder unggahan gambar

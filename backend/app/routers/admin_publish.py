@@ -37,7 +37,7 @@ def publish_settings(body: PublishSettings, request: Request):
     me = current_admin(request)
     repo, branch = body.repo.strip(), (body.branch.strip() or "gh-pages")
     if repo and not pub.REPO_RE.match(repo):
-        return _bad("Nama repositori harus berbentuk pemilik/nama, misalnya rustamhidayatsimatupang/Project.")
+        return _bad("Nama repositori harus berbentuk pemilik/nama, misalnya rustamhidayatsimatupang/RHSTAM.")
     if not pub.BRANCH_RE.match(branch) or ".." in branch or branch.startswith("/") or branch.endswith("/"):
         return _bad("Nama branch tidak sah. Contoh: gh-pages")
     if body.token is not None and any(c in body.token for c in "\r\n\x00 "):
