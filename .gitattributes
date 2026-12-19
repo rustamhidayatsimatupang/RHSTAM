@@ -12,6 +12,10 @@
 Dockerfile  text eol=lf
 .dockerignore text eol=lf
 .env.example text eol=lf
+# Konfigurasi yang dibaca nginx dan systemd di Linux (gerbang formulir publik dan pemantau terowongan)
+*.conf      text eol=lf
+*.service   text eol=lf
+*.timer     text eol=lf
 # Skrip Windows memakai CRLF
 *.bat       text eol=crlf
 *.ps1       text eol=crlf
