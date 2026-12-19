@@ -51,7 +51,7 @@ window.VARIABEL = {
   descEn: "{name} is a diversified company based in {city}, active in construction, energy, information technology, logistics, trading, and business consulting since {year}.",
 
   /* ---- Alamat website final (harus diawali https:// dan diakhiri /) ---- */
-  website: "https://rustamhidayatsimatupang.github.io/RHSTAM/",
+  website: "https://www.rustamhidayatsimatupang.com/",
 
   /* ---- Kontak ---- */
   email: "rustamhidayatsimatupang10@gmail.com",       // email umum
