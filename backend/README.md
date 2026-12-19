@@ -182,6 +182,17 @@ docker compose --profile publik stop gerbang terowongan   # mematikan jalur publ
 - Server mengizinkan asal website publik lewat `ALLOWED_ORIGINS` di `.env` (mis. `https://pemilik.github.io`). Tanpa itu, browser menolak jawabannya.
 - Alamat IP pengunjung dibaca dari header yang ditambahkan gerbang **hanya bila permintaan datang dari loopback** (proses di komputer yang sama). Komputer lain tidak bisa memalsukannya. Untuk server di belakang proxy lain, tetap pakai `TRUST_PROXY=1`.
 
+### Alamat terowongan berubah? Diperbarui otomatis
+
+Terowongan gratis tanpa akun mendapat alamat acak baru setiap dimulai ulang (misalnya VM dinyalakan ulang). Agar website publik tidak berhenti mengirim formulir, ada pemantau kecil yang memperbaruinya sendiri:
+
+- `gerbang/pantau-terowongan.sh` dijalankan **systemd tiap menit** (`pantau-terowongan.service` dan `.timer`). Ia membaca alamat terbaru dari log terowongan lalu memanggil `sinkron_terowongan.py` di dalam wadah server.
+- `sinkron_terowongan.py` membandingkan alamat itu dengan yang tersimpan di admin. Bila **sama**, tidak melakukan apa pun. Bila **berbeda**, ia menyimpannya lalu menerbitkan ulang ke GitHub Pages memakai fungsi dan token yang sama dengan tombol Terbitkan di admin. Tidak ada akses atau port baru.
+- Hanya alamat berbentuk `https://xxxx.trycloudflare.com` yang diterima. Catatan perubahan ada di `/var/log/pantau-terowongan.log`.
+- Memasang (di server, sekali): `cp backend/gerbang/pantau-terowongan.{service,timer} /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now pantau-terowongan.timer`. Mematikan: `systemctl disable --now pantau-terowongan.timer`.
+- Syaratnya repositori dan token GitHub sudah diisi di menu Terbitkan website. Tanpa itu, alamat tetap disimpan dan galatnya dicatat.
+- Waktu sela: setelah terowongan berganti alamat, formulir di website publik gagal sampai pemantau berjalan (paling lama sekitar semenit) ditambah GitHub Pages memperbarui (sekitar semenit) dan cache browser pengunjung (hingga 10 menit).
+
 ### Lamaran kerja
 
 Tombol **Lamar** di tiap lowongan membuka formulir (nama, email, telepon, pengantar, **unggah CV PDF atau Word**, maks 5 MB). Hasilnya masuk ke tabel `job_applications` dan dibaca di menu admin **Lamaran masuk**.

@@ -285,6 +285,14 @@ docker compose logs terowongan | grep trycloudflare</pre> Alamat <code>https://â
 </ol>
 <p><b>Yang melindungi jalur ini:</b> gerbang nginx hanya mendengarkan di <code>127.0.0.1</code>, membatasi ukuran isi (6 MB) dan laju per pengunjung (10 pesan atau 6 lamaran per menit), menolak metode selain POST, dan berjalan tanpa hak istimewa dengan sistem berkas baca-saja. Server menolak CV yang isinya tidak sesuai jenisnya dan menyimpannya di database, bukan di folder umum.</p>
 <div class="warn"><b>Batasan:</b> terowongan tanpa akun memberi alamat acak yang <b>berubah setiap dimulai ulang</b>. Untuk produksi, buat <i>terowongan bernama</i> di akun Cloudflare gratis dengan domain milik perusahaan agar alamatnya tetap. Terowongan ini hanya meneruskan, ia tidak menggantikan HTTPS server Anda. Bila server mati, formulir di website publik gagal terkirim (pengunjung melihat pesan gagal), sedangkan website tetap bisa dibaca.</div>
+<p><b>Pemantau alamat otomatis (disarankan).</b> Terowongan gratis berganti alamat setiap dimulai ulang. Pasang pemantau agar website publik diperbarui sendiri (sekali, sebagai root di folder proyek):</p>
+<pre>chmod +x backend/gerbang/pantau-terowongan.sh
+cp backend/gerbang/pantau-terowongan.service backend/gerbang/pantau-terowongan.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now pantau-terowongan.timer
+systemctl list-timers pantau-terowongan.timer       # harus tampil dengan waktu jalan berikutnya
+tail /var/log/pantau-terowongan.log                 # catatan setiap kali alamat berganti</pre>
+<p>Pemantau hanya membaca log terowongan dan memakai token GitHub yang sudah tersimpan di admin (menu Terbitkan website). Ia tidak membuka akses baru. Mematikan: <code>systemctl disable --now pantau-terowongan.timer</code>.</p>
 <p><b>Mematikan jalur:</b> <code>docker compose --profile publik stop gerbang terowongan</code>.</p>
 
 <h2>9. Mengamankan server</h2>
