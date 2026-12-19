@@ -55,7 +55,8 @@ window.VARIABEL = {
 
   /* ---- Kontak ---- */
   email: "rustamhidayatsimatupang10@gmail.com",       // email umum
-  careersEmail: "rustamhidayatsimatupang10@gmail.com",   // tujuan tombol "Lamar"
+  careersEmail: "rustamhidayatsimatupang10@gmail.com",   // email karir: dipakai tombol "Lamar" hanya bila website belum terhubung ke server, dan di kalimat "kirim CV Anda ke"
+  applyEndpoint: "",   // tujuan formulir lamaran (unggah CV). Kosong = otomatis dari formEndpoint: .../api/contact menjadi .../api/apply
   phone: "+62 21 5555 0100",               // telepon kantor
   whatsappNumber: "6282370716585",          // WhatsApp: format internasional, tanpa +, spasi, atau tanda hubung (0812... menjadi 62812...). Kosong = tombol WhatsApp disembunyikan
   whatsappDisplay: "+62 823-7071-6585",    // tampilan nomor WhatsApp di halaman
@@ -384,6 +385,30 @@ window.VARIABEL = {
   careersSubjectPrefixEn: "Application:",
   careersGeneralId: "Tidak menemukan posisi yang sesuai? Kirim CV Anda ke",
   careersGeneralEn: "Can’t find a fitting role? Send your CV to",
+  applyTitleId: "Lamar posisi",
+  applyTitleEn: "Apply for",
+  applyNameLabelId: "Nama lengkap",
+  applyNameLabelEn: "Full name",
+  applyEmailLabelId: "Email",
+  applyEmailLabelEn: "Email",
+  applyPhoneLabelId: "Telepon / WhatsApp",
+  applyPhoneLabelEn: "Phone / WhatsApp",
+  applyMessageLabelId: "Pengantar singkat",
+  applyMessageLabelEn: "Short cover note",
+  applyCvLabelId: "CV (PDF atau Word, maksimal 5 MB)",
+  applyCvLabelEn: "CV (PDF or Word, max 5 MB)",
+  applySubmitId: "Kirim lamaran",
+  applySubmitEn: "Submit application",
+  applySendingId: "Mengirim lamaran…",
+  applySendingEn: "Sending your application…",
+  applySuccessId: "Terima kasih! Lamaran Anda sudah kami terima. Tim kami akan menghubungi Anda bila kualifikasi Anda sesuai.",
+  applySuccessEn: "Thank you! We have received your application. Our team will contact you if your qualifications match.",
+  applyErrorId: "Lamaran belum terkirim. Periksa koneksi internet Anda lalu coba lagi.",
+  applyErrorEn: "Your application could not be sent. Check your connection and try again.",
+  applyErrCvId: "Pilih berkas CV berformat PDF atau Word (.pdf, .doc, .docx) dengan ukuran maksimal 5 MB.",
+  applyErrCvEn: "Choose a CV file in PDF or Word format (.pdf, .doc, .docx), 5 MB at most.",
+  applyCloseId: "Tutup",
+  applyCloseEn: "Close",
 
   /* =====================================================================
      LABEL DI BAGIAN KONTAK DAN FOOTER
@@ -1200,7 +1225,8 @@ window.VARIABEL = {
      careerNType     : jenis kerja (mis. "Penuh waktu", "Kontrak 1 tahun", "Magang")
      careerNReq1..5  : persyaratan, satu per baris (kosong = tidak tampil)
      Id = bahasa Indonesia, En = bahasa Inggris. Bila hanya satu bahasa diisi, bahasa lain memakai teks yang sama.
-     Tombol "Lamar" membuka email ke careersEmail di bagian KONTAK.
+     Tombol "Lamar" membuka formulir lamaran dengan unggah CV (PDF/Word); hasilnya dibaca di admin, menu Lamaran masuk.
+     Bila website belum terhubung ke server, tombol Lamar membuka email ke careersEmail di bagian KONTAK.
      Bila semua posisi kosong, bagian Karir dan menunya hilang otomatis.
      ===================================================================== */
 

@@ -62,6 +62,7 @@ window.SITE = {
       faq: V.showFaq
     },
     careersEmail: V.careersEmail,                // tujuan tombol "Lamar" (ubah di variabel.js)
+    applyEndpoint: V.applyEndpoint,              // tujuan formulir lamaran. Kosong = diturunkan dari formEndpoint (ganti /api/contact menjadi /api/apply)
 
     whatsapp: {
       number: V.whatsappNumber,                  // ubah di variabel.js
@@ -223,7 +224,19 @@ window.SITE = {
       title: P("careersTitle"),
       lead: P("careersLead"),
       subjectPrefix: P("careersSubjectPrefix"),
-      general: P("careersGeneral")
+      general: P("careersGeneral"),
+      applyTitle: P("applyTitle"),
+      applyName: P("applyNameLabel"),
+      applyEmail: P("applyEmailLabel"),
+      applyPhone: P("applyPhoneLabel"),
+      applyMessage: P("applyMessageLabel"),
+      applyCv: P("applyCvLabel"),
+      applySubmit: P("applySubmit"),
+      applySending: P("applySending"),
+      applySuccess: P("applySuccess"),
+      applyError: P("applyError"),
+      applyErrCv: P("applyErrCv"),
+      applyClose: P("applyClose")
     },
 
     faq: {

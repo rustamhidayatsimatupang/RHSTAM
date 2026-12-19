@@ -539,6 +539,51 @@
   </div>
 </dialog>
 
+<!-- Dialog lamaran kerja: dibuka dari tombol "Lamar" di tiap lowongan. CV dikirim ke server (tidak lewat email) -->
+<dialog class="dialog" id="apply-dialog" aria-labelledby="apply-title">
+  <div class="dialog-inner">
+    <button type="button" class="dialog-close" id="apply-close" data-i18n-attr="aria-label:ui.careers.applyClose">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+    </button>
+    <h3 id="apply-title"></h3>
+    <form id="apply-form" novalidate>
+      <div class="field">
+        <label for="a-name"><span data-i18n="ui.careers.applyName"></span> <span class="req" aria-hidden="true">*</span></label>
+        <input id="a-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="a-name-err">
+        <p class="field-error" id="a-name-err"></p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="a-email"><span data-i18n="ui.careers.applyEmail"></span> <span class="req" aria-hidden="true">*</span></label>
+          <input id="a-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="a-email-err">
+          <p class="field-error" id="a-email-err"></p>
+        </div>
+        <div class="field">
+          <label for="a-phone"><span data-i18n="ui.careers.applyPhone"></span> <span class="opt" data-i18n="ui.form.optional"></span></label>
+          <input id="a-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40">
+        </div>
+      </div>
+      <div class="field">
+        <label for="a-message"><span data-i18n="ui.careers.applyMessage"></span> <span class="opt" data-i18n="ui.form.optional"></span></label>
+        <textarea id="a-message" name="message" rows="4" maxlength="3000"></textarea>
+      </div>
+      <div class="field">
+        <label for="a-cv"><span data-i18n="ui.careers.applyCv"></span> <span class="req" aria-hidden="true">*</span></label>
+        <input id="a-cv" name="cv" type="file" required accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="a-cv-err">
+        <p class="field-error" id="a-cv-err"></p>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <button class="btn btn-primary btn-lg" type="submit">
+        <span data-i18n="ui.careers.applySubmit"></span>
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-send"/></svg>
+      </button>
+      <p class="form-status" id="apply-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</dialog>
+
 <noscript>
   <div class="noscript">
     Halaman ini membutuhkan JavaScript. Silakan aktifkan JavaScript di browser Anda.<br>

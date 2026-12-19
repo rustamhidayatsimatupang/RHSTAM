@@ -366,7 +366,6 @@
   }
 
   function renderCareers() {
-    const prefix = tt('ui.careers.subjectPrefix');
     setHTML(
       '#careers-grid',
       SITE.careers
@@ -379,7 +378,7 @@
               <li>${ic('clock')}${esc(t(c.type))}</li>
             </ul>
             <ul class="bullets">${c.requirements.map((r) => `<li>${esc(t(r))}</li>`).join('')}</ul>
-            <a class="btn btn-outline" href="${esc(mailHref(CFG.careersEmail, prefix + ' ' + t(c.title)))}"><span>${esc(tt('ui.cta.apply'))}<span class="sr-only">: ${esc(t(c.title))}</span></span>${ic('arrow-up-right')}</a>
+            <button type="button" class="btn btn-outline career-apply" data-apply="${esc(t(c.title))}"><span>${esc(tt('ui.cta.apply'))}<span class="sr-only">: ${esc(t(c.title))}</span></span>${ic('arrow-up-right')}</button>
           </article>`
         )
         .join('')
@@ -1035,6 +1034,120 @@
   }
 
   /* ---------------------------------------------------------------
+     Formulir lamaran kerja: tombol "Lamar" membuka dialog berisi data pelamar dan unggah CV (PDF/Word).
+     Dikirim ke server lewat /api/apply; hasilnya dibaca admin di menu "Lamaran masuk".
+     Tanpa server penerima (alamat kosong), tombol kembali ke cara lama: membuka email karir.
+     --------------------------------------------------------------- */
+  const MAX_CV = 5 * 1024 * 1024;
+  const CV_EXT = /\.(pdf|docx?)$/i;
+
+  // Alamat penerima lamaran: variabel applyEndpoint, atau diturunkan dari alamat formulir kontak (…/api/contact → …/api/apply).
+  function applyEndpoint() {
+    const own = (CFG.applyEndpoint || '').trim();
+    if (own) return own;
+    const base = (CFG.form.endpoint || '').trim();
+    return /\/api\/contact$/.test(base) ? base.replace(/\/api\/contact$/, '/api/apply') : '';
+  }
+
+  function setupApply() {
+    const dlgA = $('#apply-dialog');
+    const formA = $('#apply-form');
+    if (!dlgA || !formA) return;
+    const st = $('#apply-status');
+    const cv = $('#a-cv');
+    const setSt = (kind, html) => {
+      st.className = 'form-status' + (kind ? ' is-' + kind : '');
+      st.innerHTML = html || '';
+    };
+    let position = '';
+    let opener = null;
+
+    $('#careers-grid').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-apply]');
+      if (!b) return;
+      position = b.dataset.apply;
+      if (!applyEndpoint()) {
+        // Belum ada server penerima: cara lama (email karir).
+        window.location.href = mailHref(CFG.careersEmail, tt('ui.careers.subjectPrefix') + ' ' + position);
+        return;
+      }
+      opener = b;
+      formA.reset();
+      setSt('', '');
+      $$('[aria-invalid]', formA).forEach((x) => x.setAttribute('aria-invalid', 'false'));
+      $$('.field-error', formA).forEach((x) => (x.textContent = ''));
+      $('#apply-title').textContent = tt('ui.careers.applyTitle') + ' ' + position;
+      applyI18n();
+      if (typeof dlgA.showModal === 'function') dlgA.showModal();
+      else dlgA.setAttribute('open', '');
+      document.body.classList.add('no-scroll');
+    });
+    $('#apply-close').addEventListener('click', () => dlgA.close());
+    dlgA.addEventListener('click', (e) => {
+      if (e.target === dlgA) dlgA.close();
+    });
+    dlgA.addEventListener('close', () => {
+      document.body.classList.remove('no-scroll');
+      if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+      opener = null;
+    });
+
+    const mark = (el, msg) => {
+      $('#' + el.id + '-err').textContent = msg;
+      el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      return msg ? el : null;
+    };
+    formA.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const F = UI.form;
+      const n = $('#a-name');
+      const em = $('#a-email');
+      const file = cv.files && cv.files[0];
+      const bad = [
+        mark(n, n.value.trim() ? '' : t(F.errRequired)),
+        mark(em, !em.value.trim() ? t(F.errRequired) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim()) ? '' : t(F.errEmail)),
+        mark(cv, !file ? t(F.errRequired) : !CV_EXT.test(file.name) || file.size > MAX_CV || file.size === 0 ? tt('ui.careers.applyErrCv') : '')
+      ].filter(Boolean);
+      if (bad.length) {
+        bad[0].focus();
+        return;
+      }
+      if (formA.elements.website.value) {
+        setSt('ok', esc(tt('ui.careers.applySuccess')));
+        return;
+      }
+      const btn = $('button[type="submit"]', formA);
+      btn.disabled = true;
+      setSt('info', esc(tt('ui.careers.applySending')));
+      try {
+        const fd = new FormData();
+        fd.append('position', position);
+        fd.append('name', n.value.trim());
+        fd.append('email', em.value.trim());
+        fd.append('phone', $('#a-phone').value.trim());
+        fd.append('message', $('#a-message').value.trim());
+        fd.append('website', formA.elements.website.value);
+        fd.append('cv', file, file.name);
+        const res = await fetch(applyEndpoint(), { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+        let body = null;
+        try {
+          body = await res.json();
+        } catch (err) {
+          /* respons bukan JSON */
+        }
+        if (!res.ok || (body && body.success === false)) throw new Error((body && body.message) || 'HTTP ' + res.status);
+        setSt('ok', esc(tt('ui.careers.applySuccess')));
+        formA.reset();
+      } catch (err) {
+        console.error('[lamaran] gagal mengirim:', err);
+        setSt('err', esc(tt('ui.careers.applyError')));
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------
      Klik "Konsultasikan" di kartu layanan → pilih layanan di formulir
      --------------------------------------------------------------- */
   function setupServiceShortcut() {
@@ -1097,6 +1210,7 @@
     setupNav();
     setupDialog();
     setupForm();
+    setupApply();
     setupServiceShortcut();
     setLang(lang, { persist: false });
 
