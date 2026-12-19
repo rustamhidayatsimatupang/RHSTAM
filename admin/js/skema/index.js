@@ -19,5 +19,6 @@ export const SECTIONS = [
   { group: 'Tampilan' }, tampilan,
   { group: 'Lainnya' },
   { id: 'messages', icon: '✉️', title: 'Pesan masuk', help: 'Pesan dari formulir kontak di website.', custom: 'messages' },
+  { id: 'publish', icon: '🚀', title: 'Terbitkan website', help: 'Kirim website ke GitHub Pages agar bisa dibuka publik. Halaman admin tetap hanya di server Anda.', custom: 'publish' },
   { id: 'account', icon: '🔑', title: 'Akun', help: 'Ganti kata sandi admin.', custom: 'account' },
 ];

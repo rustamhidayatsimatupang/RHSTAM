@@ -5,6 +5,7 @@ import { control, keysOf } from './kolom.js';
 import { renderList } from './daftar.js';
 import { renderMessages } from './pesan.js';
 import { renderAccount } from './akun/index.js';
+import { renderPublish } from './terbit.js';
 import { SECTIONS } from './skema/index.js';
 import { tanya } from './dialog.js';
 import { S, buangPerubahan, markDirty } from './state.js';
@@ -25,6 +26,7 @@ export async function render() {
   try {
     if (s.custom === 'messages') return await renderMessages(root);
     if (s.custom === 'account') return renderAccount(root);
+    if (s.custom === 'publish') return await renderPublish(root);
     s.blocks.forEach((b) => {
       if (b.type === 'list') return root.append(renderList(b));
       const g = el('div', { class: 'grid' }); b.fields.forEach((f) => g.append(control(f, keysOf('', '', f).map((k, i) => (f.suffix ? f.suffix[i] : k)))));
