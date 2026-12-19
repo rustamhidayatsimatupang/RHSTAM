@@ -96,3 +96,23 @@ CREATE TABLE IF NOT EXISTS email_settings (
     value      TEXT NOT NULL,
     updated_at TIMESTAMP DEFAULT now()
 );
+
+-- ---------------------------------------------------------------
+-- Lamaran kerja dari tombol "Lamar" di website (dibaca di menu "Lamaran masuk").
+-- CV (PDF/Word, maks 5 MB) disimpan di sini, di kolom cv_data, BUKAN di folder gambar yang terbuka untuk umum.
+-- Tabel juga dibuat otomatis oleh server bila belum ada.
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS job_applications (
+  id         SERIAL PRIMARY KEY,
+  position   VARCHAR(200) NOT NULL,
+  name       VARCHAR(120) NOT NULL,
+  email      VARCHAR(200) NOT NULL,
+  phone      VARCHAR(40),
+  message    TEXT,
+  cv_name    VARCHAR(200) NOT NULL,
+  cv_ext     VARCHAR(8) NOT NULL,
+  cv_data    BYTEA NOT NULL,
+  lang       CHAR(2),
+  is_read    BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT now()
+);
